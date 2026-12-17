@@ -1,36 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Navbar from '../components/Navbar.astro';
 import Hero from '../components/Hero.astro';
 import ProjectsSection from '../components/ProjectsSection.astro';
 import AboutSection from '../components/AboutSection.astro';
 import ServicesSection from '../components/ServicesSection.astro';
+import ResumeSection from '../components/ResumeSection.astro';
 import ContactFooter from '../components/ContactFooter.astro';
 import { getJsonLdPerson, getJsonLdWebsite } from '../lib/seo';
+import { getProjects } from '../lib/projects';
 
-const title = 'Nikko Causapin — Software Engineer & Web Developer';
-const description =
-  'Portfolio of Nikko Causapin, a BSIT Business Analytics student building full-stack web apps, internal tools, and data-driven systems.';
-
-const jsonLd = [getJsonLdPerson(), { ...getJsonLdWebsite(), description }];
+const projects = await getProjects();
 ---
 
-<BaseLayout
-  title={title}
-  description={description}
-  type="profile"
-  jsonLd={jsonLd}
->
-  <Navbar />
+<BaseLayout type="profile" jsonLd={[getJsonLdPerson(), getJsonLdWebsite()]}>
   <main id="main" tabindex="-1">
     <Hero />
-    <ProjectsSection />
+    <ProjectsSection projects={projects} />
     <AboutSection />
     <ServicesSection />
+    <ResumeSection />
     <ContactFooter />
   </main>
-  <script>
-    import '../scripts/scroll-reveal.js';
-    import '../scripts/projects-filter.js';
-  </script>
 </BaseLayout>

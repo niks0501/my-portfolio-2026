@@ -1,90 +1,112 @@
 ---
 import ProjectCard from './ProjectCard.astro';
-import { getProjects } from '../lib/projects';
-import type { ProjectCategory } from '../types/project';
-
-const projects = await getProjects();
-const featuredProject = projects.find((project) => project.featured);
-const standardProjects = projects.filter((project) => !project.featured);
-const orderedProjects = featuredProject
-  ? [
-      ...standardProjects.slice(0, 1),
-      featuredProject,
-      ...standardProjects.slice(1),
-    ]
-  : projects;
-
-const filters: { id: 'all' | ProjectCategory; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'web-app', label: 'Web Apps' },
-  { id: 'data', label: 'Data' },
-  { id: 'tool', label: 'Tools' },
-];
+import type { Project } from '../types/project';
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
+const pageSize = 3;
 ---
 
-<section
-  id="projects"
-  class="scroll-reveal bg-gradient-to-b from-primary/[0.035] via-primary/[0.02] to-transparent dark:from-primary/[0.08] dark:via-primary/[0.035]"
->
-  <div class="max-w-4xl lg:max-w-7xl mx-auto px-6 py-16">
-    <div
-      class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-8"
-    >
-      <div>
-        <p
-          class="text-xs font-medium uppercase tracking-[0.18em] text-primary mb-3"
-        >
-          Selected work
-        </p>
-        <h2 class="text-2xl font-semibold leading-tight text-foreground">
-          Projects
-        </h2>
-        <p
-          class="text-base text-muted-foreground mt-2 max-w-xl dark:text-foreground/[0.85]"
-        >
-          Web apps and internal tools with a focus on clean UI and analytics
-          that make decisions easier.
-        </p>
-      </div>
-
-      <div
-        class="flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto sm:overflow-visible -mx-6 px-6 sm:mx-0 sm:px-0"
-        aria-label="Filter projects by category"
-        data-projects-filters
-      >
-        {
-          filters.map((filter, i) => (
-            <button
-              type="button"
-              data-filter={filter.id}
-              aria-pressed={i === 0 ? 'true' : 'false'}
-              class:list={[
-                'shrink-0 text-sm font-medium px-3.5 py-1.5 rounded-md transition-colors cursor-pointer',
-                'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-                i === 0
-                  ? 'bg-foreground text-background border border-foreground'
-                  : 'glass text-muted-foreground hover:text-foreground',
-              ]}
-            >
-              {filter.label}
-            </button>
-          ))
-        }
-      </div>
-    </div>
-
-    <div
-      class="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8"
-      data-projects-grid
-    >
-      {
-        orderedProjects.map((project) => (
-          <ProjectCard
-            {...project}
-            variant={project.featured ? 'featured' : 'standard'}
-          />
-        ))
-      }
-    </div>
+<section id="projects" class="chapter" data-limit={pageSize}>
+  <h2 class="label"><span>01</span>Selected work</h2>
+  <div class="tools enhanced">
+    <button type="button" id="collapse">Collapse all</button>
   </div>
+  <div class="listing">
+    {projects.map((project, index) => <ProjectCard {project} {index} />)}
+  </div>
+  {
+    projects.length > pageSize && (
+      <div class="row enhanced pages">
+        <button type="button" id="back">
+          ← Previous
+        </button>
+        <span class="micro" role="status" />
+        <button type="button" id="forward">
+          Next →
+        </button>
+      </div>
+    )
+  }
 </section>
+<script is:inline>
+  // Restore before the browser resolves a fragment or a history scroll position.
+  (() => {
+    const section = document.querySelector('#projects');
+    const rows = Array.from(section.querySelectorAll('details'));
+    const collapse = section.querySelector('#collapse');
+    const previous = section.querySelector('#back');
+    const next = section.querySelector('#forward');
+    const limit = Number(section.dataset.limit);
+    let page = 0;
+    let saved = history.state?.work;
+    try {
+      if (!saved && location.hash === '#projects')
+        saved = JSON.parse(sessionStorage.getItem('work'));
+    } catch {
+      /* History still works when tab storage is unavailable. */
+    }
+    if (saved) {
+      page = Math.min(
+        saved.page,
+        Math.max(0, Math.ceil(rows.length / limit) - 1),
+      );
+      rows.forEach((row) => (row.open = saved.open.includes(row.dataset.id)));
+    }
+    function update() {
+      const open = rows.filter((row) => row.open).map((row) => row.dataset.id);
+      collapse.disabled = !open.length;
+      rows.forEach((row) =>
+        row
+          .querySelector('summary')
+          .setAttribute('aria-expanded', String(row.open)),
+      );
+      const work = { page, open };
+      history.replaceState({ ...history.state, work }, '');
+      try {
+        sessionStorage.setItem('work', JSON.stringify(work));
+      } catch {
+        /* Fall back to browser Back. */
+      }
+    }
+    function display(change = 0) {
+      page += change;
+      const start = page * limit;
+      rows.forEach((row, i) => (row.hidden = i < start || i >= start + limit));
+      if (previous && next) {
+        previous.disabled = page === 0;
+        next.disabled = start + limit >= rows.length;
+        section.querySelector('[role=status]').textContent =
+          `${start + 1}–${Math.min(start + limit, rows.length)} of ${rows.length}`;
+      }
+      update();
+      if (change)
+        rows[start].querySelector('summary').focus({ preventScroll: true });
+    }
+    rows.forEach((row) => row.addEventListener('toggle', update));
+    collapse.addEventListener('click', () => {
+      rows.forEach((row) => (row.open = false));
+      rows[page * limit]
+        .querySelector('summary')
+        .focus({ preventScroll: true });
+      update();
+    });
+    previous?.addEventListener('click', () => display(-1));
+    next?.addEventListener('click', () => display(1));
+    display();
+  })();
+</script>
+<style>
+  .tools {
+    display: flex;
+    justify-content: end;
+    margin: clamp(-2rem, -2.6vw, -0.5rem) 0 0.5rem;
+  }
+  .listing {
+    border-bottom: 1px solid var(--rule);
+  }
+  .pages {
+    margin-top: 12px;
+  }
+</style>

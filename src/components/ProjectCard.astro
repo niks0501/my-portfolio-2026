@@ -1,253 +1,105 @@
 ---
-import { Icon } from 'astro-icon/components';
 import type { Project } from '../types/project';
-import { getToolTagClasses } from '../lib/toolStyles';
-import { statusLabel, statusClasses, categoryLabel } from '../lib/projectUtils';
-
-interface Props extends Project {
-  variant?: 'featured' | 'standard';
+interface Props {
+  project: Project;
+  index: number;
 }
-
-const {
-  slug,
-  title,
-  summary,
-  highlights,
-  tags,
-  image,
-  imageWidth,
-  imageHeight,
-  githubUrl,
-  liveDemoUrl,
-  sourceOnly,
-  categories,
-  year,
-  role,
-  status,
-  metrics,
-  accent,
-  variant = 'standard',
-} = Astro.props;
-
-const isFeatured = variant === 'featured';
+const { project, index } = Astro.props;
+const { slug, title, year, role, question, stack, githubUrl, gallery } =
+  project;
 ---
 
-<article
-  data-project-card
-  data-slug={slug}
-  data-categories={categories.join(' ')}
-  data-featured={isFeatured ? 'true' : 'false'}
-  class:list={[
-    'group relative glass-card overflow-hidden flex flex-col w-full min-w-0',
-    isFeatured
-      ? 'min-h-[520px] border-primary/35 shadow-xl shadow-primary/10 dark:border-primary/55 dark:bg-primary/[0.08]'
-      : 'min-h-[420px] dark:border-white/20',
-  ]}
->
-  <span
-    class="absolute left-0 top-0 bottom-0 w-[3px] z-10"
-    style={`background-color: ${accent}`}
-    aria-hidden="true"></span>
-  <div class="relative overflow-hidden">
+<details open={index === 0} data-id={slug}>
+  <summary class="project-toggle" aria-controls={`preview-${slug}`}>
+    <span class="micro">{String(index + 1).padStart(2, '0')}</span>
+    <span class="name">{title}</span>
+    <span class="micro year">{year} · {role}</span>
+    <span class="sign" aria-hidden="true"></span>
+  </summary>
+  <div class="excerpt" id={`preview-${slug}`}>
     <img
-      src={image}
-      alt={`${title} — cover`}
-      width={imageWidth}
-      height={imageHeight}
-      class="w-full object-cover aspect-[16/9]"
+      class="screen"
+      src={gallery[0].src}
+      alt={gallery[0].caption}
       loading="lazy"
-      decoding="async"
+      width="800"
+      height="450"
     />
-    <div
-      class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 max-w-[calc(100%-1.5rem)]"
-    >
-      {
-        categories.map((cat) => (
-          <span class="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-background/85 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] text-foreground shadow-sm backdrop-blur-xl dark:border-white/25 dark:bg-background/85">
-            <span
-              class="w-1.5 h-1.5 rounded-full"
-              style={`background-color: ${accent}`}
-              aria-hidden="true"
-            />
-            {categoryLabel[cat]}
-          </span>
-        ))
-      }
-    </div>
-  </div>
-
-  <div
-    class:list={[
-      'flex-1 flex flex-col',
-      isFeatured ? 'p-8 lg:p-10' : 'p-6 lg:p-8',
-    ]}
-  >
-    <div
-      class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mb-3 dark:text-foreground/80"
-    >
-      <span class="font-heading tabular-nums">{year}</span>
-      <span class="text-border" aria-hidden="true">·</span>
-      <span>{role}</span>
-      <span
-        class:list={[
-          'inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.1em] px-2 py-0.5 rounded-full border ml-auto',
-          statusClasses[status],
-        ]}
-      >
-        <span
-          class:list={[
-            'w-1.5 h-1.5 rounded-full',
-            status === 'live' && 'bg-green-500',
-            status === 'in-progress' && 'bg-amber-500',
-            status === 'archived' && 'bg-muted-foreground',
-          ]}
-          aria-hidden="true"></span>
-        {statusLabel[status]}
-      </span>
-      {
-        sourceOnly && (
-          <span class="inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.1em] px-2 py-0.5 rounded-full border border-border bg-muted text-muted-foreground dark:border-white/20 dark:bg-white/10 dark:text-foreground/[0.85]">
-            <span
-              class="w-1.5 h-1.5 rounded-full bg-muted-foreground"
-              aria-hidden="true"
-            />
-            Source only
-          </span>
-        )
-      }
-    </div>
-
-    <h3
-      class:list={[
-        'font-semibold leading-tight text-card-foreground',
-        isFeatured ? 'text-3xl lg:text-4xl' : 'text-xl lg:text-2xl',
-      ]}
-    >
-      {title}
-    </h3>
-
-    <p
-      class:list={[
-        'text-muted-foreground mt-3 leading-relaxed dark:text-foreground/[0.85]',
-        isFeatured ? 'text-lg lg:text-xl max-w-2xl' : 'text-base',
-      ]}
-    >
-      {summary}
-    </p>
-
-    {
-      isFeatured && metrics.length > 0 && (
-        <dl class="mt-6 grid grid-cols-3 gap-3 max-w-2xl">
-          {metrics.map((metric) => (
-            <div class="border-l-2 border-border pl-3 py-1 dark:border-primary/45">
-              <dt class="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground dark:text-foreground/75">
-                {metric.label}
-              </dt>
-              <dd class="text-xl lg:text-2xl font-heading font-semibold text-foreground mt-0.5">
-                {metric.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )
-    }
-
-    <ul
-      class:list={[
-        isFeatured ? 'mt-6 space-y-2' : 'mt-4 space-y-1.5',
-        isFeatured && 'max-w-2xl',
-      ]}
-    >
-      {
-        highlights.map((item) => (
-          <li class="text-foreground flex items-start gap-2 leading-relaxed">
-            <Icon
-              name="tabler:check"
-              class:list={[
-                'shrink-0 mt-0.5 text-primary',
-                isFeatured ? 'w-5 h-5' : 'w-4 h-4',
-              ]}
-              aria-hidden="true"
-            />
-            <span class={isFeatured ? 'text-base' : 'text-sm'}>{item}</span>
-          </li>
-        ))
-      }
-    </ul>
-
-    <div class="flex flex-wrap gap-2 mt-5">
-      {
-        tags.slice(0, isFeatured ? tags.length : 4).map((tag) => (
-          <span
-            class={`text-xs font-medium ${getToolTagClasses(tag.label)} px-2.5 py-1 rounded-sm inline-flex items-center gap-1.5`}
-          >
-            <Icon name={tag.icon} class="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{tag.label}</span>
-          </span>
-        ))
-      }
-    </div>
-
-    <div
-      class="flex items-center justify-between mt-auto pt-6 border-t border-[color:var(--glass-border)] dark:border-white/20"
-    >
-      <a
-        href={`/projects/${slug}/`}
-        aria-label={`Read case study for ${title}`}
-        class="inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm transition-colors cursor-pointer"
-      >
-        Read case study
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
+    <div>
+      <p class="question">{question}</p>
+      <p class="micro">{stack.join(' · ')}</p>
+      <div class="actions">
+        <a href={`/projects/${slug}/`} aria-label={`Read case: ${title}`}
+          >Read case →</a
         >
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-          <polyline points="12 5 19 12 12 19"></polyline>
-        </svg>
-      </a>
-      <div class="flex items-center gap-4">
-        <a
-          href={githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${title} on GitHub`}
-          class="text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm transition-colors inline-flex items-center gap-1.5 cursor-pointer dark:text-foreground/75 dark:hover:text-foreground"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"
-            ></path>
-          </svg>
-          Code
-        </a>
-        {
-          liveDemoUrl && (
-            <a
-              href={liveDemoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm transition-colors cursor-pointer dark:text-foreground/75 dark:hover:text-foreground"
-            >
-              Live demo
-            </a>
-          )
-        }
+        <a href={githubUrl} aria-label={`GitHub: ${title}`}>GitHub</a>
       </div>
     </div>
   </div>
-</article>
+</details>
+<style>
+  details {
+    border-top: 1px solid var(--rule);
+  }
+  summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: clamp(0.7rem, 2.2vw, 1.6rem);
+    align-items: center;
+    width: 100%;
+    padding: clamp(1rem, 2.6vw, 1.8rem) 0 clamp(0.9rem, 2vw, 1.5rem);
+  }
+  .name {
+    font: 500 clamp(1.5rem, 4.9vw, 2.8rem)/1.2 var(--display);
+    letter-spacing: -0.035em;
+  }
+  summary:hover .name {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  [open] .name {
+    font-style: italic;
+  }
+  .sign {
+    font: 1.4rem/1 monospace;
+    width: 1.1em;
+    text-align: center;
+  }
+  .sign::before {
+    content: '+';
+  }
+  [open] .sign::before {
+    content: '−';
+  }
+  .excerpt {
+    display: grid;
+    grid-template-columns: 41% 1fr;
+    gap: clamp(1rem, 4vw, 3rem);
+    align-items: center;
+    margin: 0.5rem 0 clamp(1.2rem, 4vw, 2.7rem);
+  }
+  .question {
+    font-size: clamp(1.5rem, 4vw, 2.3rem);
+    margin-bottom: 0.9rem;
+  }
+  .actions {
+    margin-top: 0.25rem;
+  }
+  @media (max-width: 40rem) {
+    summary {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 0.35rem 0.65rem;
+    }
+    .year {
+      grid-row: 2;
+      grid-column: 2;
+    }
+    .name {
+      font-size: 6.4vw;
+    }
+    .excerpt {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
