@@ -1,4 +1,4 @@
-# Nikko Causapin Portfolio 2026
+# Nikko’s portfolio
 
 Personal software engineering portfolio built with Astro and Tailwind CSS. The site presents selected web app projects, current focus, certifications, and contact details for recruiters and collaborators.
 
@@ -33,7 +33,9 @@ npm run ci
 
 ## Content
 
-Project case studies live in `src/content/projects/`. Each Markdown file defines frontmatter for cards, routes, screenshots, metrics, and Problem / Approach / Result sections.
+Each Markdown file in `src/content/projects/` creates an index entry and a `/projects/{slug}/` page. Copy an existing entry and edit its frontmatter: `order` sets both the index and next-project sequence, and the first gallery image doubles as the preview. Include a caption for each screenshot and check it for personal details before publishing. The index shows three projects per page, with the first preview open.
+
+Keep `public/resume.pdf` and `src/components/ResumeSection.astro` in sync. Use a selectable, single-column PDF with labeled contact links and first-name-only text and properties. The full name appears only on the navigation home link; existing contact destinations and the domain still identify the owner.
 
 ## Deployment
 
@@ -51,6 +53,8 @@ The current canonical site URL is set to `https://nikkocausapin.vercel.app` in `
 
 Publication assets live in `public/`:
 
+- `fonts/` — local Newsreader faces and SIL Open Font License
+- `images/` — monochrome portraits and project screens
 - `og-image.png`
 - `apple-touch-icon.png`
 - `manifest.webmanifest`

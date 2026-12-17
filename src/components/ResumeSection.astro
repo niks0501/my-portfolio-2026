@@ -1,0 +1,51 @@
+---
+import { RESUME_PATH } from '../lib/constants';
+---
+
+<section id="resume" class="chapter">
+  <h2 class="label"><span>06</span>Résumé</h2>
+  <div class="row">
+    <p class="display">Nikko <i>/</i> Software engineer</p>
+    <a class="solid" href={RESUME_PATH} download="resume.pdf">Download PDF ↓</a>
+  </div>
+  <article aria-label="Résumé extract">
+    <strong>Nikko</strong>
+    <p>Software engineer · Batangas, Philippines</p>
+    <h3>Education</h3>
+    <p>
+      BSIT, Business Analytics · Batangas State University<br />Expected
+      graduation: July 2027
+    </p>
+    <h3>Technical skills</h3>
+    <p>PHP, Laravel, React Native, Expo, Java, MySQL</p>
+    <h3>Projects</h3>
+    <p>CaneGuard · Capstone project · 2026–present</p>
+    <p>
+      Built a mobile app that detects sugarcane diseases offline and a web
+      dashboard for reviewing reports.
+    </p>
+  </article>
+</section>
+<style>
+  .display {
+    font-size: clamp(1.4rem, 4.4vw, 2.45rem);
+  }
+  article {
+    margin: clamp(1.5rem, 4vw, 3rem) auto 0;
+    padding: clamp(1.25rem, 5vw, 3rem);
+    max-width: 31rem;
+    border: 1px solid #bbb;
+    background: white;
+    color: #111;
+    font-size: 0.9375rem;
+    line-height: 1.48;
+  }
+  strong {
+    font-size: 1.5rem;
+  }
+  h3 {
+    border-bottom: 1px solid;
+    margin: 1rem 0 0.3rem;
+    font-weight: bold;
+  }
+</style>

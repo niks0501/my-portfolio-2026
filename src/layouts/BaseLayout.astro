@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { ClientRouter } from 'astro:transitions';
+import Navbar from '../components/Navbar.astro';
 import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import { serializeJsonLd } from '../lib/seo';
@@ -15,8 +15,8 @@ interface Props {
 }
 
 const {
-  title = 'Nikko Causapin — Software Engineer & Web Developer',
-  description = 'Portfolio of Nikko Causapin, a software engineer and BSIT Business Analytics student building full-stack web apps, internal tools, and data-driven systems.',
+  title = 'Nikko — Software engineer',
+  description = 'Portfolio of Nikko, a software engineer and BSIT Business Analytics student building full-stack web apps, internal tools, and data-driven systems.',
   canonicalPath = Astro.url.pathname,
   image = '/og-image.png',
   type = 'website',
@@ -37,16 +37,7 @@ const enableVercelInsights = import.meta.env.VERCEL === '1';
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <meta name="robots" content="index, follow" />
-    <meta
-      name="theme-color"
-      content="#ffffff"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content="#141414"
-      media="(prefers-color-scheme: dark)"
-    />
+    <meta name="theme-color" content="#ffffff" />
 
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -56,20 +47,19 @@ const enableVercelInsights = import.meta.env.VERCEL === '1';
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link
-      rel="preload"
-      as="image"
-      href="/profile-frames/light-to-dark/frame-000.webp"
-      fetchpriority="high"
-    />
-    <link
-      rel="preload"
-      as="image"
-      href="/profile-frames/dark-to-light/frame-000.webp"
-      fetchpriority="high"
-    />
+    {
+      ['normal', 'italic'].map((style) => (
+        <link
+          rel="preload"
+          href={`/fonts/newsreader-latin-500-${style}.woff2`}
+          as="font"
+          type="font/woff2"
+          crossorigin="anonymous"
+        />
+      ))
+    }
 
-    <meta property="og:site_name" content="Nikko Causapin" />
+    <meta property="og:site_name" content="Nikko" />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -83,42 +73,18 @@ const enableVercelInsights = import.meta.env.VERCEL === '1';
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl.href} />
 
-    <ClientRouter />
-
     <script is:inline>
-      (() => {
-        const stored = (() => {
-          try {
-            return localStorage.getItem('theme');
-          } catch {
-            return null;
-          }
-        })();
-        const prefersDark = window.matchMedia(
-          '(prefers-color-scheme: dark)',
-        ).matches;
-        const theme = stored || (prefersDark ? 'dark' : 'light');
-        document.documentElement.classList.toggle('dark', theme === 'dark');
-        document.documentElement.dataset.theme = theme;
-      })();
-    </script>
-    <script>
-      function applyStoredTheme() {
-        let stored = null;
-        try {
-          stored = localStorage.getItem('theme');
-        } catch {
-          stored = null;
+      document.documentElement.classList.add('js');
+      try {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.querySelector('meta[name="theme-color"]').content =
+            '#171717';
         }
-        if (stored) {
-          document.documentElement.classList.toggle('dark', stored === 'dark');
-          document.documentElement.dataset.theme = stored;
-        }
-        window.dispatchEvent(new Event('theme-sync'));
+      } catch {
+        /* Storage may be unavailable in private browsing. */
       }
-      document.addEventListener('astro:page-load', applyStoredTheme);
     </script>
-
     {
       ldItems.map((item) => (
         <script
@@ -129,16 +95,11 @@ const enableVercelInsights = import.meta.env.VERCEL === '1';
       ))
     }
   </head>
-  <body>
-    <div class="bg-ambiance" aria-hidden="true"></div>
+  <body id="top">
     <a href="#main" class="skip-link">Skip to content</a>
+    <Navbar />
     <slot />
     {enableVercelInsights && <Analytics />}
     {enableVercelInsights && <SpeedInsights />}
-    <script is:inline>
-      console.info(
-        'Nikko Causapin portfolio | Source: https://github.com/niks0501',
-      );
-    </script>
   </body>
 </html>

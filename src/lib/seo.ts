@@ -25,7 +25,6 @@ export function getJsonLdPerson() {
     name: AUTHOR.name,
     url: AUTHOR.url,
     image: AUTHOR.image,
-    email: AUTHOR.email,
     jobTitle: AUTHOR.jobTitle,
     address: {
       '@type': 'PostalAddress',
@@ -52,9 +51,9 @@ export function getJsonLdProject(project: Project, site: URL) {
     name: project.title,
     description: project.summary,
     url: new URL(`/projects/${project.slug}/`, site).href,
-    image: new URL(project.image, site).href,
+    image: new URL(project.gallery[0].src, site).href,
     author: getJsonLdAuthor(),
-    programmingLanguage: project.stack.map((item) => item.label),
+    programmingLanguage: project.stack,
   };
 }
 
