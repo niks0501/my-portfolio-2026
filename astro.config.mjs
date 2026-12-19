@@ -7,7 +7,7 @@ import icon from 'astro-icon';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://nikkocausapin.vercel.app',
+  site: 'https://www.nikkocausapin.dev',
   trailingSlash: 'always',
   prefetch: true,
   output: 'static',
