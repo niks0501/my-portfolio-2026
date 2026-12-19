@@ -49,7 +49,7 @@ Production deployment uses the Vercel CLI after CI passes. Add these repository 
 
 `vercel.json` turns off Vercel's own Git deployments for `main`, so production only changes through this workflow. Other branches and pull requests still get Vercel preview deployments.
 
-The current canonical site URL is set to `https://nikkocausapin.dev` in `astro.config.mjs`.
+The current canonical site URL is set to `https://www.nikkocausapin.dev` in `astro.config.mjs`.
 
 ## Assets
 

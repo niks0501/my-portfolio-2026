@@ -23,7 +23,7 @@ const {
   jsonLd = [],
 } = Astro.props;
 
-const site = Astro.site ?? new URL('https://nikkocausapin.dev');
+const site = Astro.site ?? new URL('https://www.nikkocausapin.dev');
 const canonicalUrl = new URL(canonicalPath, site);
 const imageUrl = new URL(image, site);
 const ldItems = Array.isArray(jsonLd) ? jsonLd : [jsonLd];

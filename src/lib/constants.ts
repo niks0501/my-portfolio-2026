@@ -1,5 +1,5 @@
 export const EMAIL = 'nikkocausapin61@gmail.com';
-export const SITE_URL = 'https://nikkocausapin.dev';
+export const SITE_URL = 'https://www.nikkocausapin.dev';
 export const RESUME_PATH = '/resume.pdf';
 
 export const SOCIAL_LINKS = {
