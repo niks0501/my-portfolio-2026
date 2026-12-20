@@ -1,0 +1,34 @@
+---
+import ContributionGraph from './ContributionGraph.astro';
+import GitHubActivity from './GitHubActivity.astro';
+import { getContributions } from '../lib/contributions';
+
+const snapshot = await getContributions();
+---
+
+<section id="activity" class="chapter">
+  <h2 class="label"><span>05</span>GitHub activity</h2>
+  <div id="activity-graph">
+    <GitHubActivity server:defer>
+      <ContributionGraph slot="fallback" data={snapshot} />
+    </GitHubActivity>
+  </div>
+</section>
+<script>
+  import { motion } from '../lib/motion';
+
+  const host = document.getElementById('activity-graph');
+  if (host) {
+    const sig = () => host.querySelector('.graph')?.getAttribute('data-sig');
+    const before = sig();
+    const observer = new MutationObserver(() => {
+      const fresh = host.querySelector<HTMLElement>('.graph[data-live]');
+      if (!fresh) return;
+      observer.disconnect();
+      // Identical data swaps invisibly; only a real change is worth a fade.
+      if (motion.matches && fresh.dataset.sig !== before)
+        fresh.classList.add('animating');
+    });
+    observer.observe(host, { childList: true, subtree: true });
+  }
+</script>

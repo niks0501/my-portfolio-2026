@@ -1,0 +1,18 @@
+---
+import ContributionGraph from './ContributionGraph.astro';
+import { getContributions } from '../lib/contributions';
+
+const data = await getContributions();
+if (data) {
+  Astro.response.headers.set(
+    'Cache-Control',
+    'public, s-maxage=3600, stale-while-revalidate=86400',
+  );
+} else {
+  // A non-200 answer makes the page keep its build-time graph.
+  Astro.response.status = 503;
+  Astro.response.headers.set('Cache-Control', 'no-store');
+}
+---
+
+{data && <ContributionGraph data={data} live />}
