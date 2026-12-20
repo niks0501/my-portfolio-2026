@@ -5,6 +5,8 @@ import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import { serializeJsonLd } from '../lib/seo';
 
+import { HOME_TITLE, HOME_DESCRIPTION } from '../lib/constants';
+
 interface Props {
   title?: string;
   description?: string;
@@ -15,8 +17,8 @@ interface Props {
 }
 
 const {
-  title = 'Nikko — Software engineer',
-  description = 'Portfolio of Nikko, a software engineer and BSIT Business Analytics student building full-stack web apps, internal tools, and data-driven systems.',
+  title = HOME_TITLE,
+  description = HOME_DESCRIPTION,
   canonicalPath = Astro.url.pathname,
   image = '/og-image.png',
   type = 'website',

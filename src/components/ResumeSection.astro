@@ -1,29 +1,34 @@
 ---
+import { profile, location } from '../lib/profile';
 import { RESUME_PATH } from '../lib/constants';
+const { education, capstone } = profile;
 ---
 
 <section id="resume" class="chapter">
   <h2 class="label"><span>06</span>Résumé</h2>
   <div class="row">
-    <p class="display">Nikko <i>/</i> Software engineer</p>
+    <p class="display">Nikko <i>/</i> BSIT student</p>
     <a class="solid" href={RESUME_PATH} download="resume.pdf">Download PDF ↓</a>
   </div>
-  <article aria-label="Résumé extract">
+  <article aria-labelledby="highlights">
+    <p class="micro" id="highlights">Selected résumé highlights</p>
     <strong>Nikko</strong>
-    <p>Software engineer · Batangas, Philippines</p>
+    <p>{profile.status} · {location}</p>
+    <p>{profile.objective}</p>
     <h3>Education</h3>
-    <p>
-      BSIT, Business Analytics · Batangas State University<br />Expected
-      graduation: July 2027
-    </p>
-    <h3>Technical skills</h3>
+    <p>{education.degree}<br />{education.school}<br />{education.dates}</p>
+    <h3>Selected technical skills</h3>
     <p>PHP, Laravel, React Native, Expo, Java, MySQL</p>
-    <h3>Projects</h3>
-    <p>CaneGuard · Capstone project · 2026–present</p>
+    <h3>Capstone project</h3>
+    <p>{capstone.name} · {capstone.role} · {capstone.dates}</p>
     <p>
-      Built a mobile app that detects sugarcane diseases offline and a web
+      I built a mobile app that detects sugarcane diseases offline and a web
       dashboard for reviewing reports.
     </p>
+    <div class="actions">
+      <a href="#projects">Selected work</a><a href="#experience">Experience</a
+      ><a href="#skills">Skills</a><a href="#certifications">Certifications</a>
+    </div>
   </article>
 </section>
 <style>
@@ -39,6 +44,12 @@ import { RESUME_PATH } from '../lib/constants';
     color: #111;
     font-size: 0.9375rem;
     line-height: 1.48;
+  }
+  article a {
+    min-width: 44px;
+  }
+  article a:focus-visible {
+    outline-color: currentColor;
   }
   strong {
     font-size: 1.5rem;

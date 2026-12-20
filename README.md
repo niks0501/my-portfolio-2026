@@ -1,6 +1,6 @@
 # Nikko’s portfolio
 
-Personal software engineering portfolio built with Astro and Tailwind CSS. The site presents selected web app projects, current focus, certifications, and contact details for recruiters and collaborators.
+Astro and Tailwind CSS portfolio for a fourth-year BSIT student seeking web or software development OJT. The site separates selected work from project experience, education, skills and certifications.
 
 ## Stack
 
@@ -35,7 +35,7 @@ npm run ci
 
 Each Markdown file in `src/content/projects/` creates an index entry and a `/projects/{slug}/` page. Copy an existing entry and edit its frontmatter: `order` sets both the index and next-project sequence, and the first gallery image doubles as the preview. Include a caption for each screenshot and check it for personal details before publishing. The index shows three projects per page, with the first preview open.
 
-Keep `public/resume.pdf` and `src/components/ResumeSection.astro` in sync. Use a selectable, single-column PDF with labeled contact links and first-name-only text and properties. The full name appears only on the navigation home link; existing contact destinations and the domain still identify the owner.
+Check `src/lib/profile.ts` against `public/resume.pdf` when updating the profile. Keep the résumé extract selective, and separate additional tools and training from résumé entries. Match the homepage title and description in `src/lib/constants.ts` and `public/manifest.webmanifest`. Use a selectable, single-column PDF with labeled contact links and first-name-only text and properties. The full name appears only on the navigation home link; existing contact destinations and the domain still identify the owner.
 
 ### Project screen sources
 

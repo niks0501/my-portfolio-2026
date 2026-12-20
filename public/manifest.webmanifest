@@ -1,7 +1,7 @@
 {
-  "name": "Nikko Portfolio",
+  "name": "Nikko — BSIT student seeking software development OJT",
   "short_name": "Nikko",
-  "description": "Software engineer portfolio showcasing full-stack web apps, internal tools, and data-driven systems.",
+  "description": "Nikko is a fourth-year BSIT student seeking OJT in web or software development. Explore mobile apps and backend APIs built with Laravel, React Native and MySQL.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
