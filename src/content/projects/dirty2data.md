@@ -9,10 +9,10 @@ summary: A reversible workflow for inspecting, cleaning and charting CSV files.
 question: Can I undo a bad cleanup?
 decision: I put profiling before cleanup. You can inspect a column, remove duplicates and undo the change before you chart the results.
 gallery:
-  - src: /images/projects/dirty2data/home.jpg
-    caption: Dirty2Data home
-  - src: /images/projects/dirty2data/cleaning.jpg
-    caption: Cleaning actions
-  - src: /images/projects/dirty2data/chart.jpg
-    caption: Chart builder
+  - src: /images/projects/dirty2data/home.webp
+    caption: 'Dirty2Data’s blue and white home screen.'
+  - src: /images/projects/dirty2data/cleaning.webp
+    caption: 'Four cleaning actions, with Remove Duplicates selected.'
+  - src: /images/projects/dirty2data/chart.webp
+    caption: 'Dirty2Data chart builder with a colored pie chart. Some right-side chart labels overlap in the source.'
 ---
