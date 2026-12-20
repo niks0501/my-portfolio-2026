@@ -22,14 +22,17 @@ import { EMAIL, SOCIAL_LINKS } from '../lib/constants';
   </footer>
 </section>
 <script>
+  import { motion } from '../lib/motion';
   const copy = document.querySelector<HTMLButtonElement>('#copy')!;
   const status = document.querySelector<HTMLElement>('#contact [role=status]')!;
   copy.addEventListener('click', async () => {
+    status.classList.remove('animating');
     const address =
       document.querySelector<HTMLAnchorElement>('#email')!.pathname;
     try {
       await navigator.clipboard.writeText(address);
       status.textContent = 'Email copied.';
+      if (motion.matches) status.classList.add('animating');
     } catch {
       status.textContent = 'Copy unavailable. Use “Email me” instead.';
     }

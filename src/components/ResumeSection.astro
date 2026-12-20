@@ -21,21 +21,26 @@ const { education, capstone } = profile;
     <strong>Nikko</strong>
     <p>{profile.status} · {location}</p>
     <p>{profile.objective}</p>
-    <h3>Education</h3>
-    <p>{education.degree}<br />{education.school}<br />{education.dates}</p>
-    <h3>Selected technical skills</h3>
-    <p>PHP, Laravel, React Native, Expo, Java, MySQL</p>
-    <h3>Capstone project</h3>
-    <p>
-      <a href={caseUrl(projects, capstone.name)}>{capstone.name}</a> · {
-        capstone.role
-      } · {capstone.dates}
-    </p>
-    <p>
-      I built a mobile app that detects sugarcane diseases offline and a web
-      dashboard for reviewing reports.
-    </p>
-    <div class="actions">
+    <div class="highlights">
+      <div>
+        <h3>Education</h3>
+        <p>{education.degree}<br />{education.school}<br />{education.dates}</p>
+      </div><div>
+        <h3>Selected technical skills</h3>
+        <p>PHP, Laravel, React Native, Expo, Java, MySQL</p>
+      </div><div>
+        <h3>Capstone project</h3>
+        <p>
+          <a href={caseUrl(projects, capstone.name)}>{capstone.name}</a> · {
+            capstone.role
+          } · {capstone.dates}
+        </p>
+        <p>
+          I built a mobile app that detects sugarcane diseases offline and a web
+          dashboard for reviewing reports.
+        </p>
+      </div>
+    </div><div class="actions">
       <a href="#projects">Selected work</a><a href="#experience">Experience</a
       ><a href="#skills">Skills</a><a href="#certifications">Certifications</a>
     </div>
@@ -48,12 +53,18 @@ const { education, capstone } = profile;
   article {
     margin: clamp(1.5rem, 4vw, 3rem) auto 0;
     padding: clamp(1.25rem, 5vw, 3rem);
-    max-width: 31rem;
     border: 1px solid #bbb;
     background: white;
     color: #111;
     font-size: 0.9375rem;
     line-height: 1.48;
+  }
+  @media (min-width: 58rem) {
+    .highlights {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.25fr;
+      gap: 3vw;
+    }
   }
   article a {
     min-width: 44px;

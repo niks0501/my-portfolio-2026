@@ -63,6 +63,7 @@ const { gallery, title, compact = false } = Astro.props;
   <span class="sr-only" role="status"></span>
 </div>
 <script>
+  import { motion } from '../lib/motion';
   for (const gallery of document.querySelectorAll('.gallery')) {
     const image = gallery.querySelector('img')!;
     const buttons = Array.from(
@@ -70,7 +71,14 @@ const { gallery, title, compact = false } = Astro.props;
     );
     const captions = gallery.querySelectorAll<HTMLElement>('.captions p');
     let current = 0;
-    function select(index: number) {
+    function select(index: number, animate = true) {
+      if (current === index) return;
+      image.classList.remove('animating');
+      image.onload = () =>
+        image.classList.toggle(
+          'animating',
+          animate && motion.matches && !!image.offsetParent,
+        );
       current = index;
       const shot = buttons[index]!;
       buttons.forEach((button, i) =>
@@ -84,7 +92,9 @@ const { gallery, title, compact = false } = Astro.props;
       gallery.querySelector('[role=status]')!.textContent =
         `${index + 1} of ${buttons.length}: ${image.alt}`;
     }
-    buttons.forEach((button, i) => (button.onclick = () => select(i)));
+    buttons.forEach(
+      (button, i) => (button.onclick = (event) => select(i, event.isTrusted)),
+    );
     gallery
       .querySelectorAll<HTMLButtonElement>('[data-step]')
       .forEach(
@@ -99,6 +109,7 @@ const { gallery, title, compact = false } = Astro.props;
 </script>
 <style>
   .mount {
+    margin-inline: calc(0.5rem - var(--gutter));
     padding: clamp(5px, 1.25vw, 12px);
     border: 1px solid color-mix(in srgb, var(--ink) 25%, var(--paper));
     border-radius: 12px;

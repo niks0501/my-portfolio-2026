@@ -73,7 +73,6 @@ const {
 </BaseLayout>
 <style>
   article {
-    max-width: 53rem;
     margin: clamp(1.25rem, 3vw, 2.5rem) auto 4rem;
   }
   nav a {
@@ -94,6 +93,17 @@ const {
     margin-top: 1rem;
     max-width: 68ch;
     min-height: 2lh;
+  }
+  @media (min-width: 64rem) {
+    .story {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5vw;
+      align-items: center;
+    }
+    .story p {
+      margin: 0;
+    }
   }
   /* Reserve lines for the longer decisions and questions on narrow pages. */
   @media (max-width: 37rem) {
