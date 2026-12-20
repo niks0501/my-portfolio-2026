@@ -1,9 +1,11 @@
 ---
+export const prerender = true;
 import TechnologyStrip from '../components/TechnologyStrip.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import ProjectsSection from '../components/ProjectsSection.astro';
 import AboutSection from '../components/AboutSection.astro';
+import GitHubSection from '../components/GitHubSection.astro';
 import ServicesSection from '../components/ServicesSection.astro';
 import ResumeSection from '../components/ResumeSection.astro';
 import ContactFooter from '../components/ContactFooter.astro';
@@ -19,6 +21,7 @@ const projects = await getProjects();
     <TechnologyStrip />
     <ProjectsSection projects={projects} />
     <AboutSection {projects} />
+    <GitHubSection />
     <ServicesSection />
     <ResumeSection {projects} />
     <ContactFooter />

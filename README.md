@@ -53,6 +53,16 @@ Production deployment uses the Vercel CLI after CI passes. Add these repository 
 
 `vercel.json` turns off Vercel's own Git deployments for `main`, so production only changes through this workflow. Other branches and pull requests still get Vercel preview deployments.
 
+### GitHub activity
+
+The GitHub activity chapter is a server island (`server:defer`) served by the `@astrojs/vercel` function. It asks GitHub's GraphQL API for the contribution calendar and the CDN keeps the answer for an hour (`s-maxage=3600`, then `stale-while-revalidate`). No rebuild or schedule is involved. Each production build also bakes in the same graph as the placeholder shown while the island loads, and as the fallback if GitHub fails. Pages stay prerendered with `export const prerender = true`; `output` is `'server'` only because the Vercel adapter ships no function otherwise.
+
+1. Create a fine-grained personal access token with **Public repositories (read-only)** and no other permission.
+2. Add it in Vercel as `GITHUB_CONTRIBUTIONS_TOKEN` for Production and Preview (Settings, Environment Variables). `vercel pull` brings it to the Actions build.
+3. In GitHub, turn on Profile, Contributions, **Include private contributions on my profile** so private activity counts (as numbers only; no repository names are requested).
+
+Without the token the site still builds and shows a profile link instead of a graph, so CI needs no secret.
+
 The current canonical site URL is set to `https://www.nikkocausapin.dev` in `astro.config.mjs`.
 
 ## Assets

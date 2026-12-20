@@ -1,5 +1,6 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
+import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 
@@ -10,7 +11,18 @@ export default defineConfig({
   site: 'https://www.nikkocausapin.dev',
   trailingSlash: 'always',
   prefetch: true,
-  output: 'static',
+  // Server islands need the adapter's function; every page opts back into prerendering.
+  output: 'server',
+  adapter: vercel(),
+  env: {
+    schema: {
+      GITHUB_CONTRIBUTIONS_TOKEN: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+    },
+  },
   devToolbar: {
     enabled: false,
   },
