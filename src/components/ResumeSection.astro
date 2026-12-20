@@ -1,6 +1,12 @@
 ---
+import { caseUrl } from '../lib/projects';
+import type { Project } from '../types/project';
 import { profile, location } from '../lib/profile';
 import { RESUME_PATH } from '../lib/constants';
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
 const { education, capstone } = profile;
 ---
 
@@ -20,7 +26,11 @@ const { education, capstone } = profile;
     <h3>Selected technical skills</h3>
     <p>PHP, Laravel, React Native, Expo, Java, MySQL</p>
     <h3>Capstone project</h3>
-    <p>{capstone.name} · {capstone.role} · {capstone.dates}</p>
+    <p>
+      <a href={caseUrl(projects, capstone.name)}>{capstone.name}</a> · {
+        capstone.role
+      } · {capstone.dates}
+    </p>
     <p>
       I built a mobile app that detects sugarcane diseases offline and a web
       dashboard for reviewing reports.

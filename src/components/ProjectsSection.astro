@@ -1,112 +1,207 @@
 ---
 import ProjectCard from './ProjectCard.astro';
+import WorkCarousel from './WorkCarousel.astro';
 import type { Project } from '../types/project';
 interface Props {
   projects: Project[];
 }
 const { projects } = Astro.props;
-const pageSize = 3;
 ---
 
-<section id="projects" class="chapter" data-limit={pageSize}>
+<section id="projects" class="chapter">
   <h2 class="label"><span>01</span>Selected work</h2>
-  <div class="tools enhanced">
-    <button type="button" id="collapse">Collapse all</button>
+  <div class="views enhanced">
+    <button aria-controls="carousel" aria-pressed="true">Carousel</button
+    ><button aria-controls="listing" aria-pressed="false">Index</button>
   </div>
-  <div class="listing">
+  <WorkCarousel {projects} />
+  <div id="listing">
+    <div class="tools enhanced">
+      <button id="collapse">Collapse all</button>
+    </div>
     {projects.map((project, index) => <ProjectCard {project} {index} />)}
+    <div class="row enhanced pages">
+      <button>← Previous</button><span class="micro" role="status"
+      ></span><button>Next →</button>
+    </div>
   </div>
-  {
-    projects.length > pageSize && (
-      <div class="row enhanced pages">
-        <button type="button" id="back">
-          ← Previous
-        </button>
-        <span class="micro" role="status" />
-        <button type="button" id="forward">
-          Next →
-        </button>
-      </div>
-    )
-  }
 </section>
-<script is:inline>
-  // Restore before the browser resolves a fragment or a history scroll position.
-  (() => {
-    const section = document.querySelector('#projects');
-    const rows = Array.from(section.querySelectorAll('details'));
-    const collapse = section.querySelector('#collapse');
-    const previous = section.querySelector('#back');
-    const next = section.querySelector('#forward');
-    const limit = Number(section.dataset.limit);
-    let page = 0;
-    let saved = history.state?.work;
+<script>
+  const section = document.querySelector<HTMLElement>('#projects')!;
+  const carousel = section.querySelector<HTMLElement>('#carousel')!;
+  const listing = section.querySelector<HTMLElement>('#listing')!;
+  const buttons = (selector: string) =>
+    Array.from(section.querySelectorAll<HTMLButtonElement>(selector));
+  const views = buttons('.views button'),
+    choices = buttons('.choices button'),
+    arrows = buttons('.arrows button'),
+    pages = buttons('.pages button');
+  const rows = Array.from(listing.querySelectorAll('details'));
+  const slides = Array.from(carousel.querySelectorAll('article'));
+  const collapse = buttons('#collapse')[0]!;
+  const limit = 3;
+  let saved = history.state?.work;
+  try {
+    if (!saved && location.hash === '#projects')
+      saved = JSON.parse(sessionStorage.getItem('work') || 'null');
+  } catch {
+    /* Browser Back can still use history. */
+  }
+  const find = (slug: unknown) =>
+    Math.max(
+      0,
+      slides.findIndex((s) => s.dataset.slug === slug),
+    );
+  let current = find(saved?.slug),
+    page = Math.floor(find(saved?.first) / limit);
+  function save() {
+    const open = rows.filter((r) => r.open).map((r) => r.dataset.id);
+    collapse.disabled = !open.length;
+    const shots = Object.fromEntries(
+      slides.map((s) => [
+        s.dataset.slug,
+        s.querySelector<HTMLButtonElement>('.shots [aria-pressed=true]')
+          ?.dataset.src,
+      ]),
+    );
+    const work = {
+      open,
+      shots,
+      index: carousel.hidden,
+      slug: slides[current]!.dataset.slug,
+      first: rows[page * limit]!.dataset.id,
+    };
     try {
-      if (!saved && location.hash === '#projects')
-        saved = JSON.parse(sessionStorage.getItem('work'));
-    } catch {
-      /* History still works when tab storage is unavailable. */
-    }
-    if (saved) {
-      page = Math.min(
-        saved.page,
-        Math.max(0, Math.ceil(rows.length / limit) - 1),
-      );
-      rows.forEach((row) => (row.open = saved.open.includes(row.dataset.id)));
-    }
-    function update() {
-      const open = rows.filter((row) => row.open).map((row) => row.dataset.id);
-      collapse.disabled = !open.length;
-      rows.forEach((row) =>
-        row
-          .querySelector('summary')
-          .setAttribute('aria-expanded', String(row.open)),
-      );
-      const work = { page, open };
       history.replaceState({ ...history.state, work }, '');
-      try {
-        sessionStorage.setItem('work', JSON.stringify(work));
-      } catch {
-        /* Fall back to browser Back. */
-      }
+    } catch {
+      /* Rapid input can exceed the browser history quota. */
     }
-    function display(change = 0) {
-      page += change;
-      const start = page * limit;
-      rows.forEach((row, i) => (row.hidden = i < start || i >= start + limit));
-      if (previous && next) {
-        previous.disabled = page === 0;
-        next.disabled = start + limit >= rows.length;
-        section.querySelector('[role=status]').textContent =
-          `${start + 1}–${Math.min(start + limit, rows.length)} of ${rows.length}`;
-      }
-      update();
-      if (change)
-        rows[start].querySelector('summary').focus({ preventScroll: true });
+    try {
+      sessionStorage.setItem('work', JSON.stringify(work));
+    } catch {
+      /* Storage may be disabled. */
     }
-    rows.forEach((row) => row.addEventListener('toggle', update));
-    collapse.addEventListener('click', () => {
-      rows.forEach((row) => (row.open = false));
-      rows[page * limit]
-        .querySelector('summary')
-        .focus({ preventScroll: true });
-      update();
+  }
+  function view(index: boolean) {
+    carousel.hidden = index;
+    listing.hidden = !index;
+    views.forEach((b, i) =>
+      b.setAttribute('aria-pressed', String(Boolean(i) === index)),
+    );
+  }
+  function display() {
+    const start = page * limit;
+    rows.forEach((r, i) => (r.hidden = i < start || i >= start + limit));
+    pages[0]!.disabled = !page;
+    pages[1]!.disabled = start + limit >= rows.length;
+    listing.querySelector('[role=status]')!.textContent =
+      `${start + 1}–${Math.min(start + limit, rows.length)} of ${rows.length}`;
+  }
+  function project(n: number) {
+    current = (n + slides.length) % slides.length;
+    slides.forEach((s, i) => {
+      s.inert = i !== current;
+      choices[i]!.setAttribute('aria-pressed', String(i === current));
     });
-    previous?.addEventListener('click', () => display(-1));
-    next?.addEventListener('click', () => display(1));
-    display();
-  })();
+    const position = `${current + 1} / ${slides.length}`;
+    carousel.querySelector('.arrows span')!.textContent = position;
+    carousel.querySelector(':scope > [role=status]')!.textContent =
+      `${choices[current]!.textContent}, ${position}`;
+  }
+  rows.forEach((r, i) => {
+    if (Array.isArray(saved?.open)) r.open = saved.open.includes(r.dataset.id);
+    r.ontoggle = save;
+    const src = saved?.shots?.[r.dataset.id!];
+    if (src)
+      buttons('.shots button')
+        .find((b) => b.dataset.src === src && slides[i]!.contains(b))
+        ?.click();
+  });
+  view(saved?.index === true);
+  display();
+  project(current);
+  save();
+  views.forEach((button, i) => (button.onclick = () => view(i === 1)));
+  choices.forEach((button, i) => (button.onclick = () => project(i)));
+  arrows.forEach(
+    (button, i) => (button.onclick = () => project(current + (i ? 1 : -1))),
+  );
+  pages.forEach(
+    (button, i) =>
+      (button.onclick = () => {
+        page += i ? 1 : -1;
+        display();
+        rows[page * limit]!.querySelector('summary')!.focus();
+      }),
+  );
+  collapse.onclick = () => {
+    rows.forEach((r) => (r.open = false));
+    rows[page * limit]!.querySelector('summary')!.focus();
+  };
+  section.addEventListener('click', save);
+  carousel.onkeydown = (e) => {
+    if (
+      !['ArrowLeft', 'ArrowRight'].includes(e.key) ||
+      e.altKey ||
+      e.metaKey ||
+      e.ctrlKey
+    )
+      return;
+    e.preventDefault();
+    project(current + (e.key === 'ArrowRight' ? 1 : -1));
+    const target = e.target as Element;
+    if (target.closest('.choices')) choices[current]!.focus();
+    else if (target.closest('article'))
+      slides[current]!.querySelector<HTMLButtonElement>(
+        '.shots [aria-pressed=true]',
+      )!.focus();
+    save();
+  };
+  let start: PointerEvent | undefined;
+  carousel.onpointerdown = (e) => {
+    start =
+      e.isPrimary && (e.target as Element).closest('.mount') ? e : undefined;
+  };
+  carousel.onpointercancel = () => (start = undefined);
+  carousel.onpointerup = (e) => {
+    if (start?.pointerId !== e.pointerId) return;
+    const dx = e.clientX - start.clientX,
+      dy = e.clientY - start.clientY;
+    start = undefined;
+    if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.4)) {
+      project(current + (dx < 0 ? 1 : -1));
+      save();
+    }
+  };
 </script>
 <style>
+  .views,
   .tools {
     display: flex;
-    justify-content: end;
-    margin: clamp(-2rem, -2.6vw, -0.5rem) 0 0.5rem;
+    gap: 1.25rem;
+    margin-bottom: 10px;
   }
-  .listing {
-    border-bottom: 1px solid var(--rule);
+  .views button {
+    min-width: 44px;
+    text-decoration: none;
+  }
+  .views button:hover,
+  .views [aria-pressed='true'] {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+  .views [aria-pressed='true'] {
+    font-weight: bold;
+    text-decoration-thickness: 2px;
+  }
+  .tools {
+    justify-content: end;
   }
   .pages {
-    margin-top: 12px;
+    border-top: 1px solid var(--rule);
+    padding-top: 12px;
+  }
+  :global(.js) #carousel:not([hidden]) + #listing {
+    display: none;
   }
 </style>

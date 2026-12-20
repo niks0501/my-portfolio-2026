@@ -1,4 +1,5 @@
 ---
+import GalleryIndex from '../../components/GalleryIndex.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getProjects } from '../../lib/projects';
 import { getJsonLdProject } from '../../lib/seo';
@@ -53,61 +54,23 @@ const {
       </nav>
       <h1 class="headline">{title}</h1>
       <p class="micro meta">
-        {year} · {role} &nbsp; / &nbsp; {stack.join(' · ')}
+        {year && `${year} · `}{role} &nbsp; / &nbsp; {stack.join(' · ')}
       </p>
       <div class="story">
         <h2 class="question">{question}</h2>
         <p>{decision}</p>
       </div>
-      <div class="plates" aria-live="polite" aria-atomic="true">
-        {
-          gallery.map(({ src, caption }, i) => (
-            <figure aria-hidden={i !== 0}>
-              <img
-                class="screen"
-                src={src}
-                width="800"
-                height="450"
-                alt={`${title}: ${caption}`}
-              />
-              <figcaption class="micro">
-                {String(i + 1).padStart(2, '0')} &nbsp; {caption}
-              </figcaption>
-            </figure>
-          ))
-        }
-      </div>
-      <div class="row controls">
-        <a href={githubUrl}>Source on GitHub</a>
-        {
-          gallery.length > 1 && (
-            <div class="row enhanced">
-              <button type="button" id="previous">
-                ← Previous
-              </button>
-              <button type="button" id="next">
-                Next image →
-              </button>
-            </div>
+      <GalleryIndex {gallery} {title} />
+      <div class="actions">
+        <a href={githubUrl}>Source on GitHub</a>{
+          project.relatedUrl && (
+            <a href={project.relatedUrl}>{project.relatedLabel}</a>
           )
         }
       </div>
     </article>
   </main>
 </BaseLayout>
-<script>
-  const plates = document.querySelectorAll('.plates figure');
-  let active = 0;
-  function flip(step: number) {
-    plates.item(active).setAttribute('aria-hidden', 'true');
-    active = (active + step + plates.length) % plates.length;
-    plates.item(active).setAttribute('aria-hidden', 'false');
-  }
-  document
-    .querySelector('#previous')
-    ?.addEventListener('click', () => flip(-1));
-  document.querySelector('#next')?.addEventListener('click', () => flip(1));
-</script>
 <style>
   article {
     max-width: 53rem;
@@ -132,28 +95,6 @@ const {
     max-width: 68ch;
     min-height: 2lh;
   }
-  /* The tallest caption sets the row even while its image is hidden. */
-  :global(.js) .plates {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  figure {
-    grid-area: 1/1;
-    min-width: 0;
-  }
-  :global(.js) figure[aria-hidden='true'] {
-    visibility: hidden;
-  }
-  figcaption {
-    padding-block: 12px;
-    min-height: calc(2.9em + 24px);
-  }
-  .controls {
-    gap: 0 1.5rem;
-  }
-  .controls .row {
-    gap: 1.5rem;
-  }
   /* Reserve lines for the longer decisions and questions on narrow pages. */
   @media (max-width: 37rem) {
     .story p {
@@ -171,9 +112,6 @@ const {
     }
   }
   @media (max-width: 34rem) {
-    .controls .row {
-      width: 100%;
-    }
     nav {
       gap: 0.4rem;
     }
