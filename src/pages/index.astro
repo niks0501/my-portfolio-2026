@@ -1,4 +1,5 @@
 ---
+import TechnologyStrip from '../components/TechnologyStrip.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import ProjectsSection from '../components/ProjectsSection.astro';
@@ -15,10 +16,11 @@ const projects = await getProjects();
 <BaseLayout type="profile" jsonLd={[getJsonLdPerson(), getJsonLdWebsite()]}>
   <main id="main" tabindex="-1">
     <Hero />
+    <TechnologyStrip />
     <ProjectsSection projects={projects} />
-    <AboutSection />
+    <AboutSection {projects} />
     <ServicesSection />
-    <ResumeSection />
+    <ResumeSection {projects} />
     <ContactFooter />
   </main>
 </BaseLayout>

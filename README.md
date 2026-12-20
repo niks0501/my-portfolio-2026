@@ -33,7 +33,7 @@ npm run ci
 
 ## Content
 
-Each Markdown file in `src/content/projects/` creates an index entry and a `/projects/{slug}/` page. Copy an existing entry and edit its frontmatter: `order` sets both the index and next-project sequence, and the first gallery image doubles as the preview. Include a caption for each screenshot and check it for personal details before publishing. The index shows three projects per page, with the first preview open.
+Each Markdown file in `src/content/projects/` creates an index entry and a `/projects/{slug}/` page. Copy an existing entry and edit its frontmatter: `order` sets both the index and next-project sequence, and the first gallery image doubles as the preview. Include three screenshots, each with a `shortLabel` and a `caption`. Check them for personal details before publishing. The carousel opens first. Add compact marks in `src/lib/technologies.ts` or the stack appears as text. The index shows three projects per page, with the first preview open.
 
 Check `src/lib/profile.ts` against `public/resume.pdf` when updating the profile. Keep the résumé extract selective, and separate additional tools and training from résumé entries. Match the homepage title and description in `src/lib/constants.ts` and `public/manifest.webmanifest`. Use a selectable, single-column PDF with labeled contact links and first-name-only text and properties. The full name appears only on the navigation home link; existing contact destinations and the domain still identify the owner.
 

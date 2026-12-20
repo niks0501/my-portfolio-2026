@@ -1,8 +1,12 @@
 ---
 import { profile, experience, skills, alsoUsed } from '../lib/profile';
-import { getProjects } from '../lib/projects';
+import { caseUrl } from '../lib/projects';
+import type { Project } from '../types/project';
+interface Props {
+  projects: Project[];
+}
 const { education } = profile;
-const projects = await getProjects();
+const { projects } = Astro.props;
 ---
 
 <section id="about" class="chapter">
@@ -20,17 +24,11 @@ const projects = await getProjects();
   <dl>
     {
       experience.map(({ name, dates, role }) => {
-        const project = projects.find((entry) => entry.title === name);
         return (
           <div>
             <dt class="micro">{dates}</dt>
             <dd>
-              {project ? (
-                <a href={`/projects/${project.slug}/`}>{name}</a>
-              ) : (
-                name
-              )}{' '}
-              · {role}
+              <a href={caseUrl(projects, name)}>{name}</a> · {role}
             </dd>
           </div>
         );

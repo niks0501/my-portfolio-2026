@@ -1,0 +1,144 @@
+---
+import type { Gallery } from '../types/project';
+interface Props {
+  gallery: Gallery;
+  title: string;
+  compact?: boolean;
+}
+const { gallery, title, compact = false } = Astro.props;
+---
+
+<div class="gallery">
+  <div class="mount">
+    <img
+      class="screen"
+      src={gallery[0].src}
+      alt={gallery[0].caption}
+      width="800"
+      height="450"
+      loading={compact ? 'lazy' : 'eager'}
+      draggable="false"
+    />
+  </div>
+  <div class="shots enhanced" role="group" aria-label={`${title} screenshots`}>
+    {
+      gallery.map(({ shortLabel, src, caption }, i) => (
+        <button data-src={src} data-caption={caption} aria-pressed={i === 0}>
+          {shortLabel}
+        </button>
+      ))
+    }
+  </div>
+  {
+    !compact && (
+      <>
+        <div class="captions micro">
+          {gallery.map(({ caption }, i) => (
+            <p style={i ? 'visibility:hidden' : ''}>{caption}</p>
+          ))}
+        </div>
+        <noscript>
+          {gallery.slice(1).map(({ src, caption }) => (
+            <figure>
+              <img
+                class="screen"
+                src={src}
+                alt={caption}
+                width="800"
+                height="450"
+              />
+              <figcaption class="micro">{caption}</figcaption>
+            </figure>
+          ))}
+        </noscript>
+        <div class="row enhanced">
+          <>
+            <button data-step="-1">← Previous</button>
+            <button data-step="1">Next image →</button>
+          </>
+        </div>
+      </>
+    )
+  }
+  <span class="sr-only" role="status"></span>
+</div>
+<script>
+  for (const gallery of document.querySelectorAll('.gallery')) {
+    const image = gallery.querySelector('img')!;
+    const buttons = Array.from(
+      gallery.querySelectorAll<HTMLButtonElement>('.shots button'),
+    );
+    const captions = gallery.querySelectorAll<HTMLElement>('.captions p');
+    let current = 0;
+    function select(index: number) {
+      current = index;
+      const shot = buttons[index]!;
+      buttons.forEach((button, i) =>
+        button.setAttribute('aria-pressed', String(i === index)),
+      );
+      captions.forEach(
+        (p, i) => (p.style.visibility = i === index ? '' : 'hidden'),
+      );
+      image.src = shot.dataset.src!;
+      image.alt = shot.dataset.caption!;
+      gallery.querySelector('[role=status]')!.textContent =
+        `${index + 1} of ${buttons.length}: ${image.alt}`;
+    }
+    buttons.forEach((button, i) => (button.onclick = () => select(i)));
+    gallery
+      .querySelectorAll<HTMLButtonElement>('[data-step]')
+      .forEach(
+        (button) =>
+          (button.onclick = () =>
+            select(
+              (current + Number(button.dataset.step) + buttons.length) %
+                buttons.length,
+            )),
+      );
+  }
+</script>
+<style>
+  .mount {
+    padding: clamp(5px, 1.25vw, 12px);
+    border: 1px solid color-mix(in srgb, var(--ink) 25%, var(--paper));
+    border-radius: 12px;
+    background: var(--paper);
+    box-shadow:
+      0 2px 3px #00000008,
+      0 9px 22px #00000009;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+  }
+  .screen {
+    background: color-mix(in srgb, var(--mat) 46%, var(--paper));
+    outline: none;
+    border-radius: 4px;
+  }
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 26rem;
+    margin: 5px auto 12px;
+  }
+  .shots button {
+    font:
+      clamp(12px, 2.3vw, 14px) 'Courier New',
+      monospace;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+  }
+  .shots button:hover {
+    border-color: var(--rule);
+  }
+  .shots [aria-pressed='true'] {
+    font-weight: bold;
+    border-color: currentColor;
+  }
+  .captions {
+    display: grid;
+    margin-block: 12px;
+  }
+  .captions p {
+    grid-area: 1/1;
+  }
+</style>

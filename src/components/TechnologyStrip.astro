@@ -1,0 +1,88 @@
+---
+import TechnologyMark from './TechnologyMark.astro';
+import {
+  technologies,
+  technologyLogo,
+  type Technology,
+} from '../lib/technologies';
+const names = Object.keys(technologies) as Technology[];
+---
+
+<section id="built" aria-labelledby="built-title">
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"
+    ><defs
+      >{
+        names.map((name) => {
+          const { viewBox, body } = technologyLogo(name);
+          return (
+            <symbol
+              id={`logo-${name.replaceAll(' ', '-')}`}
+              viewBox={viewBox}
+              set:html={body}
+            />
+          );
+        })
+      }</defs
+    ></svg
+  >
+  <h2 id="built-title" class="question">Built with</h2>
+  <div class="marks">
+    <ul class="track">
+      {
+        names.map((name) => (
+          <li>
+            <TechnologyMark
+              group="built"
+              label={name}
+              technology={name}
+              example={technologies[name].example}
+            />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+<style>
+  #built {
+    margin-top: 2rem;
+    padding-bottom: 2rem;
+  }
+  h2 {
+    font-size: clamp(1.45rem, 3vw, 1.9rem);
+    margin-bottom: 0.5rem;
+  }
+  .marks {
+    position: relative;
+  }
+  .track {
+    display: flex;
+    overflow-x: auto;
+    border-block: 1px solid;
+    padding: 9px 6px;
+    overscroll-behavior-x: contain;
+  }
+  li {
+    flex: none;
+    display: flex;
+  }
+  .track :global(.mark) {
+    padding-inline: 16px;
+    white-space: nowrap;
+  }
+  .track :global(svg) {
+    width: 28px;
+    height: 28px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track {
+      flex-wrap: wrap;
+    }
+  }
+  :global(html:not(.js)) .track {
+    flex-wrap: wrap;
+  }
+  :global(html:not(.js)) .track :global(button) {
+    pointer-events: none;
+  }
+</style>

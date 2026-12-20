@@ -13,7 +13,7 @@ const { slug, title, year, role, question, stack, githubUrl, gallery } =
   <summary class="project-toggle" aria-controls={`preview-${slug}`}>
     <span class="micro">{String(index + 1).padStart(2, '0')}</span>
     <span class="name">{title}</span>
-    <span class="micro year">{year} · {role}</span>
+    <span class="micro year">{year && `${year} · `}{role}</span>
     <span class="sign" aria-hidden="true"></span>
   </summary>
   <div class="excerpt" id={`preview-${slug}`}>

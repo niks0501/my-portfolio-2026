@@ -1,0 +1,151 @@
+---
+import { technologyLogo, type Technology } from '../lib/technologies';
+interface Props {
+  technology: Technology;
+  label: string;
+  example: string;
+  group: string;
+}
+const { technology, label, example, group } = Astro.props;
+const { colors } = technologyLogo(technology);
+const id = `${group}-${technology.replaceAll(' ', '-')}`;
+---
+
+<button
+  type="button"
+  disabled
+  class="mark"
+  aria-label={label}
+  aria-describedby={id}
+  aria-pressed="false"
+>
+  <svg
+    aria-hidden="true"
+    style={colors && `--day:${colors.paper};--night:${colors.ink}`}
+    ><use href={`#logo-${technology.replaceAll(' ', '-')}`}></use></svg
+  >
+  {group === 'built' && label}
+</button><span id={id} role="tooltip" hidden
+  ><strong>{label}</strong> · {example}</span
+>
+<style>
+  .mark {
+    background: transparent;
+    color: inherit;
+    text-decoration: none;
+    gap: 9px;
+    min-width: 44px;
+    flex: none;
+  }
+  :global(.dark) svg {
+    color: var(--night, inherit);
+  }
+  svg {
+    color: var(--day, inherit);
+    width: 23px;
+    height: 23px;
+  }
+  .mark:has(+ [role='tooltip']:not([hidden])) svg {
+    transform: scale(1.2);
+  }
+  [role='tooltip'] {
+    position: absolute;
+    z-index: 2;
+    top: 100%;
+    background: var(--ink);
+    color: var(--paper);
+    width: min(100%, 21rem);
+    padding: 8px 12px;
+    font:
+      14px/1.35 Arial,
+      sans-serif;
+    border: 1px solid;
+    white-space: normal;
+  }
+  [role='tooltip']::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    inset-inline: 0;
+    height: 12px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mark:has(+ [role='tooltip']:not([hidden])) svg {
+      transform: none;
+    }
+  }
+</style>
+<script>
+  let active: HTMLButtonElement | undefined;
+  let pinned = false;
+  function dismiss() {
+    if (active) {
+      active.nextElementSibling!.setAttribute('hidden', '');
+      active.setAttribute('aria-pressed', 'false');
+    }
+    active = undefined;
+    pinned = false;
+  }
+  function show(mark: HTMLButtonElement) {
+    if (active === mark) return;
+    dismiss();
+    active = mark;
+    position(mark);
+  }
+  function position(mark: HTMLButtonElement) {
+    const tip = mark.nextElementSibling as HTMLElement;
+    tip.hidden = false;
+    if (!tip.offsetParent) return dismiss();
+    const box = mark.getBoundingClientRect(),
+      base = tip.offsetParent!.getBoundingClientRect();
+    tip.style.left = `${Math.max(0, Math.min(base.width - tip.offsetWidth, box.left - base.left + (box.width - tip.offsetWidth) / 2))}px`;
+    const above =
+      box.bottom + tip.offsetHeight > innerHeight &&
+      box.top >= tip.offsetHeight;
+    tip.style.top = `${(above ? box.top - tip.offsetHeight : box.bottom) - base.top}px`;
+  }
+  for (const mark of document.querySelectorAll<HTMLButtonElement>('.mark')) {
+    mark.disabled = false;
+    mark.onfocus = () => show(mark);
+    mark.onpointerenter = (e) => {
+      if (e.pointerType !== 'touch' && !pinned) show(mark);
+    };
+    mark.onclick = () => {
+      if (active === mark && pinned) return dismiss();
+      show(mark);
+      pinned = true;
+      mark.setAttribute('aria-pressed', 'true');
+    };
+  }
+  for (const area of document.querySelectorAll<HTMLElement>('.marks')) {
+    area.onpointerleave = () => {
+      if (
+        active &&
+        area.contains(active) &&
+        !pinned &&
+        !active.matches(':focus-visible')
+      )
+        dismiss();
+    };
+    area.addEventListener('focusout', () => {
+      if (active && area.contains(active) && !pinned) dismiss();
+    });
+  }
+  document.addEventListener('pointerdown', (e) => {
+    if (
+      active &&
+      !active.contains(e.target as Node) &&
+      !active.nextElementSibling!.contains(e.target as Node)
+    )
+      dismiss();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (['Escape', 'Tab', 'ArrowLeft', 'ArrowRight'].includes(e.key)) dismiss();
+  });
+  window.addEventListener('resize', () => {
+    if (active) position(active);
+  });
+  document.querySelector('.track')?.addEventListener('scroll', () => {
+    if (active?.closest('.track')) position(active);
+  });
+</script>
