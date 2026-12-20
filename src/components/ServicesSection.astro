@@ -17,18 +17,20 @@ import { certifications, additionalTraining } from '../lib/profile';
           aria-hidden="true"></span></span
       ></summary
     >
-    <h3 class="micro">Résumé certifications</h3>
-    <ul>
-      {
-        certifications.map(({ name, year }) => (
-          <li>
-            {name} · {year}
-          </li>
-        ))
-      }
-    </ul>
-    <h3 class="micro">Additional training</h3>
-    <ul>{additionalTraining.map((item) => <li>{item}</li>)}</ul>
+    <div>
+      <h3 class="micro">Résumé certifications</h3>
+      <ul>
+        {
+          certifications.map(({ name, year }) => (
+            <li>
+              {name} · {year}
+            </li>
+          ))
+        }
+      </ul>
+      <h3 class="micro">Additional training</h3>
+      <ul>{additionalTraining.map((item) => <li>{item}</li>)}</ul>
+    </div>
   </details>
 </section>
 <style>
@@ -59,3 +61,14 @@ import { certifications, additionalTraining } from '../lib/profile';
     border-bottom: 1px solid var(--rule);
   }
 </style>
+
+<script>
+  import { motion } from '../lib/motion';
+  for (const summary of document.querySelectorAll('summary')) {
+    const details = summary.closest('details')!;
+    const body = summary.nextElementSibling!;
+    summary.addEventListener('click', () =>
+      body.classList.toggle('animating', motion.matches && !details.open),
+    );
+  }
+</script>

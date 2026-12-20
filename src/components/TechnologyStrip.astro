@@ -25,9 +25,14 @@ const names = Object.keys(technologies) as Technology[];
       }</defs
     ></svg
   >
-  <h2 id="built-title" class="question">Built with</h2>
+  <div class="row">
+    <h2 id="built-title" class="question">Built with</h2>
+    <button class="enhanced" id="travel" aria-controls="technologies"
+      >Pause</button
+    >
+  </div>
   <div class="marks">
-    <ul class="track">
+    <ul class="track" id="technologies">
       {
         names.map((name) => (
           <li>
@@ -46,7 +51,18 @@ const names = Object.keys(technologies) as Technology[];
 <style>
   #built {
     margin-top: 2rem;
-    padding-bottom: 2rem;
+    padding-bottom: 4.8rem;
+  }
+  #travel {
+    min-width: 5rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #travel {
+      display: none;
+    }
+    .track :global([role='tooltip']) {
+      top: calc(100% + 6px) !important;
+    }
   }
   h2 {
     font-size: clamp(1.45rem, 3vw, 1.9rem);
@@ -86,3 +102,103 @@ const names = Object.keys(technologies) as Technology[];
     pointer-events: none;
   }
 </style>
+<script>
+  import { motion } from '../lib/motion';
+  const track = document.querySelector<HTMLElement>('#technologies')!;
+  const control = document.querySelector<HTMLButtonElement>('#travel')!;
+  let paused = false;
+  try {
+    paused = localStorage.getItem('pauseStrip') === 'true';
+  } catch {
+    /* Keep the choice in memory when storage is denied. */
+  }
+  let visible = false,
+    touching = false,
+    frame = 0,
+    last = 0,
+    direction = 1,
+    position = track.scrollLeft,
+    written = position;
+  function tick(time: number) {
+    const limit = track.scrollWidth - track.clientWidth;
+    if (last && limit > 0) {
+      // Fractional travel avoids rounding a half-pixel frame up to a whole pixel.
+      const distance = Math.max(0, Math.min(position, limit - position));
+      const speed = 32 * Math.min(1, Math.sqrt((distance + 0.1) / 5));
+      position = Math.max(
+        0,
+        Math.min(
+          limit,
+          position + (direction * speed * Math.min(time - last, 80)) / 1000,
+        ),
+      );
+      if (position === limit || !position) direction *= -1;
+      track.scrollLeft = position;
+      written = track.scrollLeft;
+    }
+    last = time;
+    frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    last = 0;
+    control.textContent = paused ? 'Resume' : 'Pause';
+    if (
+      !paused &&
+      !touching &&
+      visible &&
+      motion.matches &&
+      !document.hidden &&
+      !track.matches(':hover,:focus-within,:has([aria-pressed=true])') &&
+      track.scrollWidth > track.clientWidth
+    )
+      frame = requestAnimationFrame(tick);
+  }
+  control.onclick = () => {
+    paused = !paused;
+    try {
+      localStorage.setItem('pauseStrip', String(paused));
+    } catch {
+      /* In-memory pause still works. */
+    }
+    sync();
+  };
+  track.addEventListener('scroll', () => {
+    if (track.scrollLeft === written) return;
+    written = position = track.scrollLeft;
+    if (
+      motion.matches &&
+      track.scrollWidth > track.clientWidth &&
+      !track.matches(':focus-within')
+    )
+      paused = true;
+    sync();
+  });
+  track.addEventListener(
+    'touchstart',
+    () => {
+      touching = true;
+      sync();
+    },
+    { passive: true },
+  );
+  for (const end of ['touchend', 'touchcancel'])
+    track.addEventListener(end, () => {
+      touching = false;
+      sync();
+    });
+  for (const event of ['pointerenter', 'pointerleave', 'focusin', 'focusout'])
+    track.addEventListener(event, sync);
+  new MutationObserver(sync).observe(track, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['aria-pressed'],
+  });
+  new IntersectionObserver(([entry]) => {
+    visible = entry!.isIntersecting;
+    sync();
+  }).observe(track);
+  new ResizeObserver(sync).observe(track);
+  document.addEventListener('visibilitychange', sync);
+  motion.addEventListener('change', sync);
+</script>

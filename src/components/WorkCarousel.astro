@@ -182,8 +182,38 @@ const { projects } = Astro.props;
   }
   .choices [aria-pressed='true'] {
     border-color: currentColor;
-    box-shadow: inset 0 2px;
+    position: relative;
     text-decoration: underline;
+  }
+  .choices [aria-pressed='true']::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    border-top: 2px solid;
+    transform-origin: left;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .choices .animating::before {
+      animation: select-line 220ms var(--ease);
+    }
+    @keyframes select-line {
+      from {
+        transform: translate(var(--dx), var(--dy)) scaleX(var(--ratio));
+      }
+    }
+    article :global(.mount.animating) {
+      animation: turn 460ms var(--ease);
+    }
+    @keyframes turn {
+      from {
+        transform: perspective(1150px)
+          translate3d(calc(var(--side) * 12%), 0, -215px)
+          rotateY(calc(var(--side) * -38deg));
+      }
+      to {
+        transform: perspective(1150px) translateZ(0) rotateY(0);
+      }
+    }
   }
   @media (max-width: 62rem) {
     .choices {

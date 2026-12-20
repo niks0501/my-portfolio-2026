@@ -27,6 +27,7 @@ const { projects } = Astro.props;
   </div>
 </section>
 <script>
+  import { motion } from '../lib/motion';
   const section = document.querySelector<HTMLElement>('#projects')!;
   const carousel = section.querySelector<HTMLElement>('#carousel')!;
   const listing = section.querySelector<HTMLElement>('#listing')!;
@@ -98,11 +99,39 @@ const { projects } = Astro.props;
       `${start + 1}–${Math.min(start + limit, rows.length)} of ${rows.length}`;
   }
   function project(n: number) {
+    const previous = choices[current]!;
+    const direction = Math.sign(n - current);
+    if (direction) {
+      previous.classList.remove('animating');
+      slides[current]!.querySelectorAll('.animating').forEach((item) =>
+        item.classList.remove('animating'),
+      );
+    }
     current = (n + slides.length) % slides.length;
     slides.forEach((s, i) => {
       s.inert = i !== current;
       choices[i]!.setAttribute('aria-pressed', String(i === current));
     });
+    if (direction && motion.matches) {
+      const selected = choices[current]!;
+      const frame = slides[current]!.querySelector<HTMLElement>('.mount')!;
+      frame.style.setProperty('--side', String(direction));
+      selected.style.setProperty(
+        '--dx',
+        `${previous.offsetLeft - selected.offsetLeft}px`,
+      );
+      selected.style.setProperty(
+        '--dy',
+        `${previous.offsetTop - selected.offsetTop}px`,
+      );
+      selected.style.setProperty(
+        '--ratio',
+        String(previous.offsetWidth / selected.offsetWidth),
+      );
+      for (const item of [frame, selected]) {
+        item.classList.add('animating');
+      }
+    }
     const position = `${current + 1} / ${slides.length}`;
     carousel.querySelector('.arrows span')!.textContent = position;
     carousel.querySelector(':scope > [role=status]')!.textContent =

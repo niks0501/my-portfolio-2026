@@ -69,6 +69,11 @@ const id = `${group}-${technology.replaceAll(' ', '-')}`;
     inset-inline: 0;
     height: 12px;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    svg {
+      transition: transform 160ms var(--ease);
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .mark:has(+ [role='tooltip']:not([hidden])) svg {
       transform: none;

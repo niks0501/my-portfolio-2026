@@ -213,3 +213,44 @@ html:not(.js) .enhanced {
     font-size: 0.75rem;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --ease: cubic-bezier(0.22, 0.75, 0.2, 1);
+  }
+  a:not(.skip-link, .brand) {
+    position: relative;
+  }
+  a:not(.skip-link, .brand)::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 5px;
+    border-bottom: 1px solid;
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 120ms var(--ease);
+  }
+  a:is(:hover, :focus-visible):not(.skip-link, .brand)::before {
+    transform: scaleX(1);
+  }
+  details[open] > .animating {
+    animation: disclose 160ms var(--ease);
+  }
+  @keyframes disclose {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+  #contact .animating {
+    animation: reveal 140ms var(--ease);
+  }
+  .screen.animating {
+    animation: reveal 180ms var(--ease);
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+    }
+  }
+}
