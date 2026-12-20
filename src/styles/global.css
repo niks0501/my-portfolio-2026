@@ -39,7 +39,7 @@
   --ink: #181818;
   --rule: #aaa;
   --mat: #e8e8e8;
-  scrollbar-gutter: stable;
+  overflow-y: scroll;
   background: var(--paper);
   color: var(--ink);
 }
@@ -51,9 +51,8 @@
   color-scheme: dark;
 }
 body {
-  width: 88%;
-  max-width: 64rem;
-  margin-inline: auto;
+  --gutter: clamp(1rem, 2.5vw, 3rem);
+  padding-inline: var(--gutter);
   font:
     normal clamp(1rem, 2.2vw, 1.0625rem)/1.53 Arial,
     sans-serif;

@@ -109,6 +109,7 @@ const { gallery, title, compact = false } = Astro.props;
 </script>
 <style>
   .mount {
+    margin-inline: calc(0.5rem - var(--gutter));
     padding: clamp(5px, 1.25vw, 12px);
     border: 1px solid color-mix(in srgb, var(--ink) 25%, var(--paper));
     border-radius: 12px;

@@ -70,9 +70,11 @@ const names = Object.keys(technologies) as Technology[];
   }
   .marks {
     position: relative;
+    margin-inline: calc(-1 * var(--gutter));
   }
   .track {
     display: flex;
+    justify-content: space-between;
     overflow-x: auto;
     border-block: 1px solid;
     padding: 9px 6px;
@@ -83,12 +85,13 @@ const names = Object.keys(technologies) as Technology[];
     display: flex;
   }
   .track :global(.mark) {
-    padding-inline: 16px;
+    padding-inline: clamp(16px, 2.5vw, 48px);
+    font-size: clamp(0.9375rem, 1vw, 1.125rem);
     white-space: nowrap;
   }
   .track :global(svg) {
-    width: 28px;
-    height: 28px;
+    width: clamp(28px, 2vw, 34px);
+    height: clamp(28px, 2vw, 34px);
   }
   @media (prefers-reduced-motion: reduce) {
     .track {
@@ -143,6 +146,7 @@ const names = Object.keys(technologies) as Technology[];
     cancelAnimationFrame(frame);
     last = 0;
     control.textContent = paused ? 'Resume' : 'Pause';
+    control.hidden = track.scrollWidth <= track.clientWidth;
     if (
       !paused &&
       !touching &&

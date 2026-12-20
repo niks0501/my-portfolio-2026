@@ -202,12 +202,13 @@ const { projects } = Astro.props;
       }
     }
     article :global(.mount.animating) {
+      /* Pivot at the near edge so wide screens turn into the page, not past the viewport. */
+      transform-origin: calc(50% + var(--side) * 50%) center;
       animation: turn 460ms var(--ease);
     }
     @keyframes turn {
       from {
-        transform: perspective(1150px)
-          translate3d(calc(var(--side) * 12%), 0, -215px)
+        transform: perspective(1150px) translateZ(-215px)
           rotateY(calc(var(--side) * -38deg));
       }
       to {
