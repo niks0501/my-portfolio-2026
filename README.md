@@ -37,6 +37,10 @@ Each Markdown file in `src/content/projects/` creates an index entry and a `/pro
 
 Keep `public/resume.pdf` and `src/components/ResumeSection.astro` in sync. Use a selectable, single-column PDF with labeled contact links and first-name-only text and properties. The full name appears only on the navigation home link; existing contact destinations and the domain still identify the owner.
 
+### Project screen sources
+
+Pig-Sikap, Dirty2Data and LumbanganSystem use original home screens and detail crops. CaneGuard combines a web dashboard with mobile checks and reporting. PorSca POS shows the team's mobile checkout, not the individual API contributor's UI work. Enrollment Management System shows the team's JavaFX layouts rendered offline, without controllers or student records. The whisper-transcriber screens show real CLI prompts and help, not a transcription run.
+
 ## Deployment
 
 The GitHub Actions workflow in `.github/workflows/ci.yml` runs format, Astro type checks, and a production build on pull requests and pushes to `main`.
@@ -56,7 +60,7 @@ The current canonical site URL is set to `https://www.nikkocausapin.dev` in `ast
 Publication assets live in `public/`:
 
 - `fonts/` — local Newsreader faces and SIL Open Font License
-- `images/` — monochrome portraits and project screens
+- `images/` — monochrome portraits and original-color project screens
 - `og-image.png`
 - `apple-touch-icon.png`
 - `manifest.webmanifest`
