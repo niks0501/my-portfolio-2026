@@ -79,6 +79,10 @@ const names = Object.keys(technologies) as Technology[];
     border-block: 1px solid;
     padding: 9px 6px;
     overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .track::-webkit-scrollbar {
+    display: none;
   }
   li {
     flex: none;
@@ -96,6 +100,9 @@ const names = Object.keys(technologies) as Technology[];
   @media (prefers-reduced-motion: reduce) {
     .track {
       flex-wrap: wrap;
+    }
+    .track li[data-clone] {
+      display: none;
     }
   }
   :global(html:not(.js)) .track {
@@ -119,25 +126,51 @@ const names = Object.keys(technologies) as Technology[];
     touching = false,
     frame = 0,
     last = 0,
-    direction = 1,
     position = track.scrollLeft,
     written = position;
+  const items = [...track.children] as HTMLElement[];
+  let cloned = false;
+  // Cloned set lets the strip travel one way and wrap without a visible jump.
+  function setClones(on: boolean) {
+    if (on === cloned) return;
+    cloned = on;
+    if (!on) {
+      track.querySelectorAll('[data-clone]').forEach((c) => c.remove());
+      return;
+    }
+    for (const li of items) {
+      const copy = li.cloneNode(true) as HTMLElement;
+      copy.dataset.clone = '';
+      copy.inert = true;
+      copy.setAttribute('aria-hidden', 'true');
+      copy
+        .querySelectorAll('[id]')
+        .forEach((node) => node.removeAttribute('id'));
+      copy
+        .querySelectorAll('[aria-describedby]')
+        .forEach((node) => node.removeAttribute('aria-describedby'));
+      track.append(copy);
+    }
+  }
+  function overflows() {
+    return (
+      items.reduce((sum, li) => sum + li.offsetWidth, 0) + 12 >
+      track.clientWidth
+    );
+  }
   function tick(time: number) {
-    const limit = track.scrollWidth - track.clientWidth;
-    if (last && limit > 0) {
-      // Fractional travel avoids rounding a half-pixel frame up to a whole pixel.
-      const distance = Math.max(0, Math.min(position, limit - position));
-      const speed = 32 * Math.min(1, Math.sqrt((distance + 0.1) / 5));
-      position = Math.max(
-        0,
-        Math.min(
-          limit,
-          position + (direction * speed * Math.min(time - last, 80)) / 1000,
-        ),
-      );
-      if (position === limit || !position) direction *= -1;
-      track.scrollLeft = position;
-      written = track.scrollLeft;
+    if (last) {
+      const period = track.children[items.length]
+        ? (track.children[items.length] as HTMLElement).offsetLeft -
+          items[0]!.offsetLeft
+        : 0;
+      if (period > 0) {
+        // Fractional travel avoids rounding a half-pixel frame up to a whole pixel.
+        position += (32 * Math.min(time - last, 80)) / 1000;
+        if (position >= period) position -= period;
+        track.scrollLeft = position;
+        written = track.scrollLeft;
+      }
     }
     last = time;
     frame = requestAnimationFrame(tick);
@@ -146,7 +179,9 @@ const names = Object.keys(technologies) as Technology[];
     cancelAnimationFrame(frame);
     last = 0;
     control.textContent = paused ? 'Resume' : 'Pause';
-    control.hidden = track.scrollWidth <= track.clientWidth;
+    const moving = motion.matches && overflows();
+    setClones(moving);
+    control.hidden = !overflows();
     if (
       !paused &&
       !touching &&
@@ -154,7 +189,7 @@ const names = Object.keys(technologies) as Technology[];
       motion.matches &&
       !document.hidden &&
       !track.matches(':hover,:focus-within,:has([aria-pressed=true])') &&
-      track.scrollWidth > track.clientWidth
+      moving
     )
       frame = requestAnimationFrame(tick);
   }
@@ -170,11 +205,7 @@ const names = Object.keys(technologies) as Technology[];
   track.addEventListener('scroll', () => {
     if (track.scrollLeft === written) return;
     written = position = track.scrollLeft;
-    if (
-      motion.matches &&
-      track.scrollWidth > track.clientWidth &&
-      !track.matches(':focus-within')
-    )
+    if (motion.matches && cloned && !track.matches(':focus-within'))
       paused = true;
     sync();
   });
