@@ -1,4 +1,5 @@
 import { AUTHOR } from './constants';
+import { profile } from './profile';
 import type { Project } from '../types/project';
 
 export function getJsonLdAuthor() {
@@ -25,18 +26,20 @@ export function getJsonLdPerson() {
     name: AUTHOR.name,
     url: AUTHOR.url,
     image: AUTHOR.image,
-    jobTitle: AUTHOR.jobTitle,
+    description: `${profile.status} seeking OJT in web or software development.`,
     address: {
       '@type': 'PostalAddress',
-      addressLocality: 'Batangas',
+      addressLocality: profile.locality,
+      addressRegion: profile.region,
       addressCountry: 'PH',
     },
     knowsAbout: [
       'Full-stack development',
-      'Laravel',
+      ...profile.stack,
+      'Expo',
+      'REST APIs',
       'Vue',
       'React',
-      'MySQL',
       'Business analytics',
       'Internal tools',
     ],

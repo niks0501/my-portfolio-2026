@@ -1,17 +1,17 @@
 ---
+import { profile, location } from '../lib/profile';
 import { EMAIL } from '../lib/constants';
 ---
 
 <section id="hero">
   <div>
-    <p class="micro">Batangas, Philippines</p>
+    <p class="micro">{location}</p>
     <h1>Nikko<i>.</i></h1>
-    <p class="role">Software engineer</p>
+    <p class="role">{profile.field}</p>
     <p class="lead">
-      I build web apps and internal tools that help people keep records, track
-      their work and make sense of their data.
+      {profile.status} · Business Analytics<br />{profile.objective}
     </p>
-    <p class="micro">Laravel · Vue · MySQL</p>
+    <p class="micro">{profile.stack.join(' · ')}</p>
     <div class="actions">
       <a href={`mailto:${EMAIL}`} class="solid">Email me</a>
       <a href="#projects">Selected work ↓</a>

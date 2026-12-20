@@ -1,13 +1,5 @@
 ---
-const credentials = [
-  'IT Specialist · Data Analytics',
-  'IT Specialist · Databases',
-  'IT Specialist · Device Configuration and Management',
-  'Cisco · Data Analytics Essentials',
-  'CCNA · Switching, Routing, and Wireless Essentials',
-  'Microsoft Office Specialist · Excel',
-  'Apply AI to Analyze Customer Reviews',
-];
+import { certifications, additionalTraining } from '../lib/profile';
 ---
 
 <section id="services" class="chapter">
@@ -17,19 +9,34 @@ const credentials = [
       Internal tools &amp; automation
     </li>
   </ul>
-  <details>
+  <details id="certifications">
     <summary class="row"
-      >Certifications <span
-        >{String(credentials.length).padStart(2, '0')}
-        <span class="sign" aria-hidden="true"></span></span
+      ><span>Certifications ({certifications.length})</span><span
+        >Additional training ({additionalTraining.length}) <span
+          class="sign"
+          aria-hidden="true"></span></span
       ></summary
     >
-    <ul>{credentials.map((credential) => <li>{credential}</li>)}</ul>
+    <h3 class="micro">Résumé certifications</h3>
+    <ul>
+      {
+        certifications.map(({ name, year }) => (
+          <li>
+            {name} · {year}
+          </li>
+        ))
+      }
+    </ul>
+    <h3 class="micro">Additional training</h3>
+    <ul>{additionalTraining.map((item) => <li>{item}</li>)}</ul>
   </details>
 </section>
 <style>
   details {
     margin-top: clamp(1.8rem, 5vw, 3rem);
+  }
+  h3 {
+    margin-top: 1.5rem;
   }
   summary {
     border-block: 1px solid;

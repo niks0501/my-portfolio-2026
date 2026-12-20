@@ -1,3 +1,10 @@
+---
+import { profile, experience, skills, alsoUsed } from '../lib/profile';
+import { getProjects } from '../lib/projects';
+const { education } = profile;
+const projects = await getProjects();
+---
+
 <section id="about" class="chapter">
   <h2 class="label"><span>02</span>About</h2>
   <p class="note">
@@ -5,36 +12,50 @@
     undo button for the moment you realize you’ve just deleted the wrong rows.
   </p>
   <p class="intent">
-    I’m looking for an internship or junior software engineering role.
+    {profile.objective} I’m also interested in junior software engineering roles.
   </p>
 </section>
-<section class="chapter">
+<section id="experience" class="chapter">
   <h2 class="label"><span>03</span>Experience</h2>
   <dl>
+    {
+      experience.map(({ name, dates, role }) => {
+        const project = projects.find((entry) => entry.title === name);
+        return (
+          <div>
+            <dt class="micro">{dates}</dt>
+            <dd>
+              {project ? (
+                <a href={`/projects/${project.slug}/`}>{name}</a>
+              ) : (
+                name
+              )}{' '}
+              · {role}
+            </dd>
+          </div>
+        );
+      })
+    }
     <div>
-      <dt class="micro">2025</dt><dd>
-        Solo projects · Pig-Sikap and Dirty2Data
-      </dd>
-    </div>
-    <div>
-      <dt class="micro">2025–present</dt><dd>Team project · LumbanganSystem</dd>
-    </div>
-    <div>
-      <dt class="micro">Education</dt><dd>
-        BSIT · Business Analytics<br />Batangas State University
-      </dd>
+      <dt class="micro">Education</dt>
+      <dd>{education.degree}<br />{education.school}<br />{education.dates}</dd>
     </div>
   </dl>
 </section>
-<section class="chapter">
+<section id="skills" class="chapter">
   <h2 class="label"><span>04</span>Skills</h2>
   <dl>
-    <div>
-      <dt class="micro">Interface</dt><dd>Vue, React, Tailwind, Astro</dd>
-    </div>
-    <div><dt class="micro">Backend</dt><dd>Laravel, PHP, Java, JavaFX</dd></div>
-    <div><dt class="micro">Data</dt><dd>MySQL, Power BI, KNIME</dd></div>
-    <div><dt class="micro">Tools</dt><dd>Git, GitHub, networking</dd></div>
+    {
+      Object.entries(skills).map(([group, items]) => (
+        <div>
+          <>
+            <dt class="micro">{group}</dt>
+            <dd>{items.join(', ')}</dd>
+          </>
+        </div>
+      ))
+    }
+    <div><dt class="micro">Also used</dt><dd>{alsoUsed.join(', ')}</dd></div>
   </dl>
 </section>
 <style>
@@ -55,6 +76,9 @@
     align-items: baseline;
     padding: 14px 0;
     border-bottom: 1px solid var(--rule);
+  }
+  dd a {
+    font: inherit;
   }
   dd {
     font: 500 clamp(1.2rem, 3.2vw, 1.8rem)/1.27 var(--display);
