@@ -1,5 +1,4 @@
 ---
-import { SOCIAL_LINKS } from '../lib/constants';
 import type { Contributions } from '../lib/contributions';
 
 interface Props {
@@ -10,7 +9,7 @@ const { data, live = false } = Astro.props;
 
 const CELL = 11;
 const STEP = 13;
-const LEFT = 30;
+const LEFT = 2;
 const TOP = 16;
 const weekdayOf = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay();
 const monthOf = (date: string) => date.slice(0, 7);
@@ -49,54 +48,19 @@ const summary = data
   : '';
 ---
 
-<div class="graph" data-sig={signature} data-live={live || undefined}>
+<contribution-calendar
+  class="graph"
+  data-sig={signature}
+  data-live={live || undefined}
+>
   {
     data ? (
       <>
-        <p class="total">
-          <strong>{data.total.toLocaleString('en')}</strong> contributions in
-          the last year
-        </p>
-        <div
-          class="scroll"
-          tabindex="0"
-          role="region"
-          aria-label="Contribution calendar"
-        >
-          <svg
-            viewBox={`0 0 ${width} ${height}`}
-            width={width}
-            height={height}
-            role="img"
-            aria-label={`Contribution calendar: ${summary}. Monthly totals follow in a table.`}
-          >
-            {monthLabels.map((label) => (
-              <text x={label.x} y="9" aria-hidden="true">
-                {label.text}
-              </text>
-            ))}
-            {[1, 3, 5].map((row) => (
-              <text x="0" y={TOP + row * STEP + 9} aria-hidden="true">
-                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][row]}
-              </text>
-            ))}
-            {weeks.map((week, column) =>
-              week.map((day) => (
-                <rect
-                  class={`l${day.level}`}
-                  x={LEFT + column * STEP}
-                  y={TOP + weekdayOf(day.date) * STEP}
-                  width={CELL}
-                  height={CELL}
-                >
-                  <title>{`${day.count} on ${day.date}`}</title>
-                </rect>
-              )),
-            )}
-          </svg>
-        </div>
         <div class="foot">
-          <a href={SOCIAL_LINKS.github.href}>View GitHub profile</a>
+          <p class="total">
+            <strong>{data.total.toLocaleString('en')}</strong> contributions in
+            the last year
+          </p>
           <p class="legend micro" aria-hidden="true">
             Less
             {[0, 1, 2, 3, 4].map((level) => (
@@ -107,6 +71,70 @@ const summary = data
             More
           </p>
         </div>
+        <>
+          <div class="axis">
+            <div class="weekdays" aria-hidden="true">
+              {['Mon', 'Wed', 'Fri'].map((day, i) => (
+                <span
+                  style={{
+                    top:
+                      ((TOP + (1 + i * 2) * STEP + CELL / 2) / height) * 100 +
+                      '%',
+                  }}
+                >
+                  {day}
+                </span>
+              ))}
+            </div>
+            <div
+              class="scroll"
+              tabindex="0"
+              role="region"
+              aria-label="Contribution calendar"
+            >
+              <svg
+                viewBox={`0 0 ${width} ${height}`}
+                width={width}
+                height={height}
+                role="img"
+                aria-label={`Contribution calendar: ${summary}. Monthly totals follow in a table.`}
+              >
+                {monthLabels.map((label) => (
+                  <text x={label.x} y="9" aria-hidden="true">
+                    {label.text}
+                  </text>
+                ))}
+                {weeks.map((week, column) =>
+                  week.map((day) => (
+                    <rect
+                      class={`l${day.level}`}
+                      data-date={day.date}
+                      data-count={day.count}
+                      rx="2"
+                      x={LEFT + column * STEP}
+                      y={TOP + weekdayOf(day.date) * STEP}
+                      width={CELL}
+                      height={CELL}
+                    >
+                      <title>{`${day.count} on ${day.date}`}</title>
+                    </rect>
+                  )),
+                )}
+              </svg>
+            </div>
+          </div>
+          <div class="ticker enhanced">
+            <>
+              <button class="round" aria-label="Previous day">
+                ←
+              </button>
+              <output />
+              <button class="round" aria-label="Next day">
+                →
+              </button>
+            </>
+          </div>
+        </>
         <details>
           <summary class="micro">Monthly totals</summary>
           <table>
@@ -130,48 +158,107 @@ const summary = data
         </details>
       </>
     ) : (
-      <p class="total">
-        Contribution activity is unavailable right now.{' '}
-        <a href={SOCIAL_LINKS.github.href}>See GitHub profile</a>
-      </p>
+      <p class="total">Contribution activity is unavailable right now. </p>
     )
   }
-</div>
+</contribution-calendar>
 <style>
+  .graph {
+    display: block;
+    padding: clamp(0.8rem, 2.5vw, 2rem);
+    border: 1px solid var(--rule);
+    border-radius: 22px;
+    --l0: #ebedf0;
+    --l1: #9be9a8;
+    --l2: #40c463;
+    --l3: #30a14e;
+    --l4: #216e39;
+  }
+  :global(.dark) .graph {
+    --l0: #2c2f32;
+    --l1: #0e4429;
+    --l2: #006d32;
+    --l3: #26a641;
+    --l4: #39d353;
+  }
+  .total strong {
+    font: italic 500 clamp(2rem, 5.2vw, 4rem)/1 var(--display);
+    letter-spacing: -0.04em;
+  }
+  .ticker {
+    display: flex;
+    align-items: center;
+    width: min(100%, 26rem);
+    margin: 1rem auto 0;
+    border-radius: 3rem;
+    background: var(--wash);
+  }
+  output {
+    font:
+      0.875rem/1.25 'Courier New',
+      monospace;
+    text-align: center;
+    flex: 1;
+  }
+  .ticker button {
+    flex: none;
+  }
+  .scroll rect {
+    cursor: crosshair;
+  }
+  .scroll rect[data-active] {
+    stroke: var(--ink);
+    stroke-width: 1.5px;
+  }
   .total {
     font: 500 clamp(1.2rem, 3.2vw, 1.8rem) / 1.27 var(--display);
   }
+  .axis {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    margin-block: 1.25rem;
+  }
+  .weekdays {
+    position: relative;
+    font:
+      0.75rem 'Courier New',
+      monospace;
+  }
+  .weekdays span {
+    position: absolute;
+    transform: translateY(-50%);
+  }
   .scroll {
+    width: 100%;
     overflow-x: auto;
-    margin-top: 1rem;
     outline-offset: 2px;
   }
   svg[role='img'] {
     display: block;
     width: 100%;
-    min-width: 40rem;
+    min-width: 49rem;
     height: auto;
   }
   text {
     font:
-      9px 'Courier New',
+      10px 'Courier New',
       monospace;
     fill: color-mix(in srgb, var(--ink) 67%, var(--paper));
   }
   .l0 {
-    fill: var(--mat);
+    fill: var(--l0);
   }
   .l1 {
-    fill: color-mix(in srgb, var(--ink) 25%, var(--mat));
+    fill: var(--l1);
   }
   .l2 {
-    fill: color-mix(in srgb, var(--ink) 50%, var(--mat));
+    fill: var(--l2);
   }
   .l3 {
-    fill: color-mix(in srgb, var(--ink) 75%, var(--mat));
+    fill: var(--l3);
   }
   .l4 {
-    fill: var(--ink);
+    fill: var(--l4);
   }
   .foot {
     display: flex;
@@ -194,17 +281,20 @@ const summary = data
     cursor: pointer;
   }
   table {
+    width: 100%;
     border-collapse: collapse;
     margin-top: 0.5rem;
     font-size: 0.875rem;
   }
   th,
   td {
-    padding: 4px 1.5rem 4px 0;
+    border-bottom: 1px solid var(--rule);
+    padding: 0.5rem 0;
     text-align: left;
     font-weight: normal;
   }
   td {
+    text-align: right;
     font-variant-numeric: tabular-nums;
   }
   @media (prefers-reduced-motion: no-preference) {

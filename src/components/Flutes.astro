@@ -1,0 +1,38 @@
+---
+const { phase = 0 } = Astro.props;
+// Group equal weights into two paths instead of shipping 59 elements per preview.
+const paths = ['', ''];
+for (let i = 0; i < 59; i++) {
+  const wave =
+    0.5 +
+    0.28 * Math.sin(0.31 * i + phase) +
+    0.21 * Math.cos(0.195 * i - phase);
+  const height = Math.round(13 + 83 * wave);
+  paths[i % 4 === 3 ? 1 : 0] +=
+    'M' + (2 + 5 * i) + ' ' + (100 - height) / 2 + 'v' + height;
+}
+---
+
+<svg
+  viewBox="0 0 294 100"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+  stroke="currentColor"
+>
+  {
+    paths.map((d, i) => (
+      <path {d} stroke-width={i + 1} vector-effect="non-scaling-stroke" />
+    ))
+  }</svg
+>
+<style>
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.65;
+    pointer-events: none;
+    z-index: -1;
+  }
+</style>

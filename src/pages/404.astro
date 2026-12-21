@@ -1,5 +1,6 @@
 ---
 export const prerender = true;
+import Engraving from '../components/Engraving.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
@@ -8,42 +9,28 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   description="Return to Nikko’s portfolio."
   canonicalPath="/404/"
 >
-  <main id="main" tabindex="-1" class="py-24">
-    <p class="micro">404 / Page not found</p>
-    <h1 class="headline my-6">A missing page.</h1>
-    <svg
-      class="stroke lost"
-      viewBox="0 0 200 40"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <g>
-        <path class="s-ink" d="M6 22H72C84 22 88 9 98 9"></path>
-        <path class="s-paper" d="M6 22H72C84 22 88 9 98 9"></path>
-        <path class="s-core" d="M6 22H72C84 22 88 9 98 9"></path>
-      </g>
-      <g>
-        <path class="s-ink" d="M126 31C136 31 140 19 150 19H194"></path>
-        <path class="s-paper" d="M126 31C136 31 140 19 150 19H194"></path>
-        <path class="s-core" d="M126 31C136 31 140 19 150 19H194"></path>
-      </g>
-    </svg>
-    <p class="lead">
-      This address has no page. The line stops where the page should be.
-    </p>
-    <div class="actions">
-      <a href="/" class="solid">← Back home</a>
-      <a href="/#projects">Selected work ↓</a>
-    </div>
+  <main id="main" tabindex="-1" class="chapter">
+    <div>
+      <p class="micro">404 / Page not found</p>
+      <h1 class="headline my-6">A missing page.</h1>
+      <p>This address has no page.</p>
+      <div class="actions">
+        <a href="/" class="solid">← Back home</a>
+        <a href="/#projects">Selected work ↓</a>
+      </div>
+    </div><Engraving />
   </main>
 </BaseLayout>
 <style>
-  .lost {
-    width: min(100%, 34rem);
-    height: auto;
-    margin-bottom: 1.5rem;
+  main {
+    display: grid;
+    align-items: center;
+    gap: 2rem;
+    grid-template-columns: 55% 1fr;
   }
-  .lead {
-    max-width: 43ch;
+  @media (max-width: 40rem) {
+    main {
+      grid-template-columns: 100%;
+    }
   }
 </style>

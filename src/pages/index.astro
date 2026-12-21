@@ -18,7 +18,7 @@ const projects = await getProjects();
 <BaseLayout type="profile" jsonLd={[getJsonLdPerson(), getJsonLdWebsite()]}>
   <main id="main" tabindex="-1">
     <Hero />
-    <TechnologyStrip />
+    <TechnologyStrip {projects} />
     <ProjectsSection projects={projects} />
     <AboutSection {projects} />
     <GitHubSection />

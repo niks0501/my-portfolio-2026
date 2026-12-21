@@ -11,7 +11,7 @@ const { education, capstone } = profile;
 ---
 
 <section id="resume" class="chapter">
-  <h2 class="label"><span>07</span>Résumé</h2>
+  <h2 class="label"><span>06 / Background</span>Résumé</h2>
   <div class="row">
     <div>
       <p class="display">Nikko <i>/</i> {profile.field}</p>
@@ -47,13 +47,23 @@ const { education, capstone } = profile;
   </article>
 </section>
 <style>
+  #resume {
+    border-block: 3px double;
+  }
   .display {
     font-size: clamp(1.4rem, 4.4vw, 2.45rem);
   }
   article {
     margin: clamp(1.5rem, 4vw, 3rem) auto 0;
     padding: clamp(1.25rem, 5vw, 3rem);
-    border: 1px solid #bbb;
+    border: 1px solid #181818;
+    border-radius: 9px;
+    box-shadow:
+      3px -4px var(--paper),
+      4px -5px var(--ink),
+      8px -9px var(--paper),
+      9px -10px var(--ink);
+    position: relative;
     background: white;
     color: #111;
     font-size: 0.9375rem;
@@ -65,6 +75,16 @@ const { education, capstone } = profile;
       grid-template-columns: 1fr 1fr 1.25fr;
       gap: 3vw;
     }
+  }
+  article:before {
+    content: 'PDF';
+    position: absolute;
+    top: 0.8rem;
+    right: 1rem;
+    font: 0.75rem monospace;
+  }
+  #highlights {
+    padding-right: 2rem;
   }
   article a {
     min-width: 44px;

@@ -1,44 +1,32 @@
 ---
+import Engraving from './Engraving.astro';
 import { EMAIL, SOCIAL_LINKS } from '../lib/constants';
 ---
 
-<section id="contact" class="chapter">
-  <h2 class="label"><span>08</span>Contact</h2>
-  <svg
-    class="band"
-    viewBox="0 0 700 56"
-    aria-hidden="true"
-    focusable="false"
-    preserveAspectRatio="none"
-  >
-    {
-      [0, 1, 2, 3, 4, 5, 6].map((i) => (
-        <path
-          d={`M0 ${8 + i * 6.7}C180 ${8 + i * 6.7} 220 ${48 - i * 6.7 + 4} 400 ${28} S600 ${8 + i * 6.7} 700 ${8 + i * 6.7}`}
-        />
-      ))
-    }
-  </svg>
-  <p class="headline">Have a project in mind?</p>
-  <p class="invite">
-    Tell me what you’re building or ask about my work. Write to me at <span
-      class="address">{EMAIL}</span
-    >.
-  </p>
-  <div class="actions">
-    <a id="email" class="solid" href={`mailto:${EMAIL}`}>Email me</a>
-    <button type="button" class="enhanced" id="copy">Copy email</button>
-    {
-      Object.values(SOCIAL_LINKS).map((link) => (
-        <a href={link.href}>{link.label}</a>
-      ))
-    }
-  </div>
-  <p class="secondary">
-    I’m also open to on-the-job training in web or software development.
-  </p>
-  <p role="status"></p>
-  <footer class="row micro">
+<section id="contact" class="chapter noct">
+  <div class="ending">
+    <div>
+      <h2 class="label"><span>07 / Contact</span>Have a project in mind?</h2>
+      <p class="invite">
+        Tell me what you’re building or ask about my work. Write to me at <span
+          class="address">{EMAIL}</span
+        >
+      </p>
+      <div class="actions">
+        <a id="email" class="solid" href={`mailto:${EMAIL}`}>Email me</a>
+        <button type="button" class="enhanced" id="copy">Copy email</button>
+        {
+          Object.values(SOCIAL_LINKS).map((link) => (
+            <a href={link.href}>{link.label}</a>
+          ))
+        }
+      </div>
+      <p class="secondary">
+        I’m also open to on-the-job training in web or software development.
+      </p>
+      <p role="status"></p>
+    </div><Engraving />
+  </div><footer class="row micro">
     <span>© {new Date().getFullYear()} Nikko</span><a href="#top"
       >Back to top ↑</a
     >
@@ -57,34 +45,44 @@ import { EMAIL, SOCIAL_LINKS } from '../lib/constants';
       status.textContent = 'Email copied.';
       if (motion.matches) status.classList.add('animating');
     } catch {
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector('.address')!);
+      window.getSelection()?.removeAllRanges();
+      window.getSelection()?.addRange(range);
       status.textContent = `Copy unavailable. Write to ${address} or use “Email me”.`;
     }
   });
 </script>
 <style>
-  .band {
+  .ending {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 55% 43%;
+    gap: 2%;
+  }
+  .address {
     display: block;
-    width: 100%;
-    height: clamp(2.5rem, 8vw, 4.5rem);
-    margin-bottom: 1.5rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    vector-effect: non-scaling-stroke;
+    user-select: all;
+    font-size: clamp(1.125rem, 2.65vw, 1.8rem);
+    margin-top: 1rem;
   }
-  .band path {
-    vector-effect: non-scaling-stroke;
+  #contact {
+    padding-bottom: 0;
   }
-  .headline {
-    font-size: min(8vw, 5rem);
+  @media (max-width: 42rem) {
+    .ending {
+      display: flex;
+      flex-direction: column-reverse;
+    }
+    .ending :global(svg) {
+      width: 65%;
+    }
   }
   .invite {
     max-width: 40rem;
     margin-top: 1rem;
   }
-  .address {
-    overflow-wrap: anywhere;
-  }
+
   .secondary {
     margin-top: 1rem;
     max-width: 40rem;

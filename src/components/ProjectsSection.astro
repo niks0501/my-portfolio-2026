@@ -1,6 +1,7 @@
 ---
-import ProjectCard from './ProjectCard.astro';
-import WorkCarousel from './WorkCarousel.astro';
+import { projectTechnologies } from '../lib/technologies';
+import TechnologyMark from './TechnologyMark.astro';
+import Gallery from './Gallery.astro';
 import type { Project } from '../types/project';
 interface Props {
   projects: Project[];
@@ -8,274 +9,337 @@ interface Props {
 const { projects } = Astro.props;
 ---
 
-<section id="projects" class="chapter">
-  <h2 class="label"><span>01</span>Selected work</h2>
-  <div class="views enhanced">
-    <button aria-controls="carousel" aria-pressed="true">Carousel</button
-    ><button aria-controls="listing" aria-pressed="false">Index</button>
-  </div>
-  <WorkCarousel {projects} />
-  <div id="listing">
-    <div class="tools enhanced">
-      <button id="collapse">Collapse all</button>
+<section
+  id="projects"
+  class="chapter noct"
+  aria-labelledby="work-title"
+  aria-roledescription="carousel"
+>
+  <div class="row">
+    <h2 class="label" id="work-title">
+      <span>01 / Projects</span>Selected work
+    </h2><div class="row enhanced">
+      <button class="round" aria-label="Previous project">←</button><span
+        class="micro"
+        id="position"></span><button class="round" aria-label="Next project"
+        >→</button
+      >
     </div>
-    {projects.map((project, index) => <ProjectCard {project} {index} />)}
-    <div class="row enhanced pages">
-      <button>← Previous</button><span class="micro" role="status"
-      ></span><button>Next →</button>
-    </div>
   </div>
+  <div id="carousel">
+    {
+      projects.map(
+        (
+          { slug, title, role, year, stack, question, githubUrl, gallery },
+          i,
+        ) => (
+          <article id={'work-' + slug} data-slug={slug} aria-label={title}>
+            <div class="facts">
+              <>
+                <p class="micro">
+                  {year && year + ' · '}
+                  {role}
+                </p>
+                <h3 class:list={['display', { long: title.length > 18 }]}>
+                  {title}
+                </h3>
+                <p class="question">{question}</p>
+              </>
+              <div class="marks">
+                {(
+                  projectTechnologies[
+                    slug as keyof typeof projectTechnologies
+                  ] ?? stack
+                ).map((entry) =>
+                  typeof entry === 'string' ? (
+                    <span>{entry}</span>
+                  ) : (
+                    <TechnologyMark group={slug} {...entry} />
+                  ),
+                )}
+              </div>
+              <div class="actions">
+                <>
+                  <a class="solid" href={'/projects/' + slug + '/'}>
+                    Read case →
+                  </a>
+                  <a href={githubUrl}>&lt;/&gt; Source</a>
+                </>
+              </div>
+            </div>
+            <Gallery
+              {gallery}
+              {title}
+              phase={i}
+              behind={[1, 2].map(
+                (n) => projects[(i + n) % projects.length]!.gallery[0].src,
+              )}
+            />
+          </article>
+        ),
+      )
+    }
+  </div>
+  <nav class="choices" aria-label="Choose project">
+    {
+      projects.map(({ slug, title, gallery }) => (
+        <a href={'#work-' + slug}>
+          <img
+            src={gallery[0].src}
+            alt=""
+            loading="lazy"
+            width="55"
+            height="31"
+          />
+          {title}
+        </a>
+      ))
+    }
+  </nav><span role="status" class="sr-only"></span>
 </section>
 <script>
-  import { motion } from '../lib/motion';
-  const section = document.querySelector<HTMLElement>('#projects')!;
-  const carousel = section.querySelector<HTMLElement>('#carousel')!;
-  const listing = section.querySelector<HTMLElement>('#listing')!;
-  const buttons = (selector: string) =>
-    Array.from(section.querySelectorAll<HTMLButtonElement>(selector));
-  const views = buttons('.views button'),
-    choices = buttons('.choices button'),
-    arrows = buttons('.arrows button'),
-    pages = buttons('.pages button');
-  const rows = Array.from(listing.querySelectorAll('details'));
-  const slides = Array.from(carousel.querySelectorAll<HTMLElement>('article'));
-  const planes = Array.from(carousel.querySelectorAll<HTMLElement>('.plane'));
-  const groups = Array.from(carousel.querySelectorAll<HTMLElement>('.shots'));
-  const collapse = buttons('#collapse')[0]!;
-  const limit = 3;
-  let saved = history.state?.work;
-  try {
-    if (!saved && location.hash === '#projects')
-      saved = JSON.parse(sessionStorage.getItem('work') || 'null');
-  } catch {
-    /* Browser Back can still use history. */
-  }
-  const find = (slug: unknown) =>
-    Math.max(
-      0,
-      slides.findIndex((s) => s.dataset.slug === slug),
-    );
-  let current = find(saved?.slug),
-    page = Math.floor(find(saved?.first) / limit);
-  function save() {
-    const open = rows.filter((r) => r.open).map((r) => r.dataset.id);
-    collapse.disabled = !open.length;
-    const shots = Object.fromEntries(
-      groups.map((g) => [
-        g.dataset.slug,
-        g.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.dataset.src,
-      ]),
-    );
-    const work = {
-      open,
-      shots,
-      index: carousel.hidden,
-      slug: slides[current]!.dataset.slug,
-      first: rows[page * limit]!.dataset.id,
-    };
-    try {
-      history.replaceState({ ...history.state, work }, '');
-    } catch {
-      /* Rapid input can exceed the browser history quota. */
-    }
-    try {
-      sessionStorage.setItem('work', JSON.stringify(work));
-    } catch {
-      /* Storage may be disabled. */
-    }
-  }
-  function view(index: boolean) {
-    carousel.hidden = index;
-    listing.hidden = !index;
-    views.forEach((b, i) =>
-      b.setAttribute('aria-pressed', String(Boolean(i) === index)),
-    );
-  }
-  function display() {
-    const start = page * limit;
-    rows.forEach((r, i) => (r.hidden = i < start || i >= start + limit));
-    pages[0]!.disabled = !page;
-    pages[1]!.disabled = start + limit >= rows.length;
-    listing.querySelector('[role=status]')!.textContent =
-      `${start + 1}–${Math.min(start + limit, rows.length)} of ${rows.length}`;
-  }
-  function show(i: number, animate: boolean) {
-    const image = planes[i]!.querySelector('img')!;
-    const button = groups[i]!.querySelector<HTMLButtonElement>(
-      '[aria-pressed=true]',
-    )!;
-    if (image.getAttribute('src') !== button.dataset.src) {
-      image.classList.remove('animating');
-      image.onload = () =>
-        image.classList.toggle(
-          'animating',
-          animate && motion.matches && i === current,
-        );
-      image.src = button.dataset.src!;
-    }
-    image.alt = i === current ? button.dataset.caption! : '';
-  }
-  function shot(i: number, k: number, animate = false) {
-    const buttons = Array.from(groups[i]!.querySelectorAll('button'));
-    buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === k)));
-    show(i, animate);
-    if (i === current)
-      carousel.querySelector(':scope > [role=status]')!.textContent =
-        `${k + 1} of ${buttons.length}: ${buttons[k]!.dataset.caption}`;
-  }
-  function project(n: number) {
-    const previous = choices[current]!;
-    const direction = Math.sign(n - current);
-    if (direction)
-      slides[current]!.querySelectorAll('.animating').forEach((item) =>
-        item.classList.remove('animating'),
-      );
-    previous.classList.remove('animating');
-    current = (n + slides.length) % slides.length;
-    const count = slides.length;
-    planes.forEach((plane, i) => {
-      // Offsets run -3..3 around the front so the ring wraps in either direction.
-      const o = ((i - current + count + 3) % count) - 3;
-      plane.dataset.o = String(Math.max(-1, Math.min(3, o)));
-      plane.style.setProperty('--o', String(Math.max(0, Math.min(3, o))));
-      plane.inert = i !== current;
-      if (i !== current) plane.setAttribute('aria-hidden', 'true');
-      else plane.removeAttribute('aria-hidden');
-      show(i, false);
+  const section = document.querySelector<HTMLElement>('#projects')!,
+    rail = document.querySelector<HTMLElement>('#carousel')!;
+  const slides = [...rail.querySelectorAll('article')],
+    choices = [...section.querySelectorAll<HTMLAnchorElement>('.choices a')];
+  const key = 'iris-work';
+  let current = 0;
+  function paint(index: number) {
+    current = index;
+    slides.forEach((slide, i) => {
+      slide.inert = i !== index;
+      choices[i]!.setAttribute('aria-current', String(i === index));
     });
-    slides.forEach((s, i) => {
-      s.inert = i !== current;
-      groups[i]!.hidden = i !== current;
-      choices[i]!.setAttribute('aria-pressed', String(i === current));
-    });
-    if (direction && motion.matches) {
-      const selected = choices[current]!;
-      selected.style.setProperty(
-        '--dx',
-        `${previous.offsetLeft - selected.offsetLeft}px`,
-      );
-      selected.style.setProperty(
-        '--dy',
-        `${previous.offsetTop - selected.offsetTop}px`,
-      );
-      selected.style.setProperty(
-        '--ratio',
-        String(previous.offsetWidth / selected.offsetWidth),
-      );
-      for (const item of [slides[current]!, selected]) {
-        item.classList.remove('animating');
-        void item.offsetWidth;
-        item.classList.add('animating');
-      }
-    }
-    const position = `${current + 1} / ${slides.length}`;
-    carousel.querySelector('.arrows span')!.textContent = position;
-    carousel.querySelector(':scope > [role=status]')!.textContent =
-      `${slides[current]!.getAttribute('aria-label')}, ${position}`;
+    const thumb = choices[index]!,
+      nav = thumb.parentElement!;
+    nav.scrollLeft +=
+      thumb.getBoundingClientRect().left -
+      nav.getBoundingClientRect().left -
+      (nav.clientWidth - thumb.offsetWidth) / 2;
+    const position = index + 1 + ' / ' + slides.length;
+    section.querySelector('#position')!.textContent = position;
+    section.querySelector(':scope > [role=status]')!.textContent =
+      position + ': ' + thumb.textContent;
   }
-  rows.forEach((r, i) => {
-    if (Array.isArray(saved?.open)) r.open = saved.open.includes(r.dataset.id);
-    r.ontoggle = save;
-    const k = Array.from(groups[i]!.querySelectorAll('button')).findIndex(
-      (b) => b.dataset.src === saved?.shots?.[r.dataset.id!],
+  function select(index: number) {
+    index = (index + slides.length) % slides.length;
+    paint(index);
+    rail.scrollLeft = slides[index]!.offsetLeft;
+  }
+  section
+    .querySelectorAll<HTMLButtonElement>('.round')
+    .forEach(
+      (button, i) => (button.onclick = () => select(current + (i ? 1 : -1))),
     );
-    if (k > 0) shot(i, k);
-  });
-  groups.forEach((group, i) =>
-    group
-      .querySelectorAll('button')
-      .forEach(
-        (button, k) =>
-          (button.onclick = (event) => shot(i, k, event.isTrusted)),
-      ),
-  );
-  view(saved?.index === true);
-  display();
-  project(current);
-  save();
-  views.forEach((button, i) => (button.onclick = () => view(i === 1)));
-  choices.forEach((button, i) => (button.onclick = () => project(i)));
-  arrows.forEach(
-    (button, i) => (button.onclick = () => project(current + (i ? 1 : -1))),
-  );
-  pages.forEach(
-    (button, i) =>
-      (button.onclick = () => {
-        page += i ? 1 : -1;
-        display();
-        rows[page * limit]!.querySelector('summary')!.focus();
+  choices.forEach(
+    (link, i) =>
+      (link.onclick = (e) => {
+        e.preventDefault();
+        select(i);
       }),
   );
-  collapse.onclick = () => {
-    rows.forEach((r) => (r.open = false));
-    rows[page * limit]!.querySelector('summary')!.focus();
-  };
-  section.addEventListener('click', save);
-  carousel.onkeydown = (e) => {
-    if (
-      !['ArrowLeft', 'ArrowRight'].includes(e.key) ||
-      e.altKey ||
-      e.metaKey ||
-      e.ctrlKey
-    )
-      return;
-    e.preventDefault();
-    project(current + (e.key === 'ArrowRight' ? 1 : -1));
-    const target = e.target as Element;
-    if (target.closest('.choices')) choices[current]!.focus();
-    else if (target.closest('.shots'))
-      groups[current]!.querySelector<HTMLButtonElement>(
-        '[aria-pressed=true]',
-      )!.focus();
-    else if (target.closest('article'))
-      slides[current]!.querySelector<HTMLElement>('.actions a')!.focus();
-    save();
-  };
-  let start: PointerEvent | undefined;
-  carousel.onpointerdown = (e) => {
-    start =
-      e.isPrimary && (e.target as Element).closest('.scene') ? e : undefined;
-  };
-  carousel.onpointercancel = () => (start = undefined);
-  carousel.onpointerup = (e) => {
-    if (start?.pointerId !== e.pointerId) return;
-    const dx = e.clientX - start.clientX,
-      dy = e.clientY - start.clientY;
-    start = undefined;
-    if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.4)) {
-      project(current + (dx < 0 ? 1 : -1));
-      save();
+  let width = rail.clientWidth;
+  new ResizeObserver(() => {
+    if (width !== rail.clientWidth) {
+      width = rail.clientWidth;
+      select(current);
     }
+  }).observe(rail);
+  rail.onscroll = () => {
+    if (width !== rail.clientWidth) return;
+    const index = Math.round(rail.scrollLeft / rail.clientWidth);
+    if (slides[index] && index !== current) paint(index);
   };
+  section.onkeydown = (e) => {
+    if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+    e.preventDefault();
+    const inside = rail.contains(e.target as Node);
+    select(current + (e.key === 'ArrowRight' ? 1 : -1));
+    if (inside || choices.includes(e.target as HTMLAnchorElement))
+      choices[current]!.focus({ preventScroll: true });
+  };
+  function save() {
+    const slide = slides[current]!;
+    const shots = Object.fromEntries(
+      slides.map((s) => [
+        s.dataset.slug,
+        s.querySelector<HTMLButtonElement>('.shots [aria-pressed=true]')
+          ?.dataset.src,
+      ]),
+    );
+    const state = {
+      slug: slide.dataset.slug,
+      shots,
+      offset: section.getBoundingClientRect().top,
+    };
+    try {
+      history.replaceState({ ...history.state, [key]: state }, '');
+      sessionStorage.setItem(key, JSON.stringify(state));
+    } catch {
+      /* Native history can still restore the scroll position. */
+    }
+  }
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest('a[href^="/projects/"]');
+    if (!link) return;
+    if (rail.contains(link)) save();
+    else {
+      try {
+        sessionStorage.removeItem(key);
+      } catch {
+        /* Storage is optional. */
+      }
+    }
+  });
+  function restore() {
+    let saved = history.state?.[key];
+    if (
+      !saved &&
+      location.hash === '#projects' &&
+      document.referrer.startsWith(location.origin + '/projects/')
+    ) {
+      try {
+        saved = JSON.parse(sessionStorage.getItem(key) ?? 'null');
+      } catch {
+        /* Storage is optional. */
+      }
+    }
+    const index = slides.findIndex((s) => s.dataset.slug === saved?.slug);
+    if (index < 0)
+      return select(
+        Math.max(
+          0,
+          slides.findIndex((s) => '#' + s.id === location.hash),
+        ),
+      );
+    for (const slide of slides) {
+      const src = saved.shots[slide.dataset.slug!];
+      [...slide.querySelectorAll<HTMLButtonElement>('.shots button')]
+        .find((b) => b.dataset.src === src)
+        ?.click();
+    }
+    select(index);
+    requestAnimationFrame(() => {
+      window.scrollBy(0, section.getBoundingClientRect().top - saved.offset);
+      slides[index]!.querySelector<HTMLAnchorElement>('.solid')!.focus({
+        preventScroll: true,
+      });
+    });
+  }
+  window.addEventListener('pageshow', restore);
+  window.addEventListener('hashchange', () => {
+    const index = slides.findIndex((slide) => '#' + slide.id === location.hash);
+    if (index >= 0) select(index);
+  });
+  if (document.readyState === 'complete') restore();
+  else select(0);
 </script>
 <style>
-  .views,
-  .tools {
+  #projects {
+    padding-block: clamp(2rem, 5vw, 4rem);
+  }
+  .label {
+    margin: 0;
+  }
+  #carousel {
+    position: relative;
     display: flex;
-    gap: 1.25rem;
-    margin-bottom: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    margin-block: 1.5rem;
+    overscroll-behavior-x: contain;
   }
-  .views button {
-    min-width: 44px;
+  :global(.js) #carousel {
+    scrollbar-width: none;
+  }
+  article {
+    position: relative;
+    display: grid;
+    grid-template-columns: 37% 60%;
+    gap: 3%;
+    align-items: center;
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+    padding: 0.5rem;
+    overflow: clip;
+  }
+  .facts {
+    min-width: 0;
+  }
+  .display {
+    font-size: clamp(1.9rem, 4.5vw, 3.7rem);
+    margin-block: 0.75rem;
+  }
+  .long {
+    font-size: clamp(1.5rem, 3.2vw, 2.7rem);
+  }
+  .question {
+    font-size: clamp(1.45rem, 2.95vw, 2.2rem);
+  }
+  .marks {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0 0.8rem;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+    font:
+      0.84rem 'Courier New',
+      monospace;
+    z-index: 5;
+  }
+  .actions {
+    margin-top: 1rem;
+  }
+  .choices {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+  .choices a {
+    display: flex;
+    flex: 1 0 6.75rem;
+    text-align: center;
+    flex-direction: column;
+    justify-content: start;
+    gap: 0.6rem;
+    padding: 0.75rem 0.2rem;
+    border-top: 2px solid #666;
+    outline-offset: -3px;
+    scroll-snap-align: center;
+    font-size: 0.875rem;
     text-decoration: none;
+    color: #ddd;
   }
-  .views button:hover,
-  .views [aria-pressed='true'] {
-    text-decoration: underline;
-    text-underline-offset: 6px;
-  }
-  .views [aria-pressed='true'] {
+  .choices a:is([aria-current='true'], :hover) {
+    color: white;
+    border-color: white;
     font-weight: bold;
-    text-decoration-thickness: 2px;
   }
-  .tools {
-    justify-content: end;
+  .choices img {
+    width: 55px;
+    height: 31px;
+    object-fit: contain;
+    background: white;
+    border-radius: 3px;
   }
-  .pages {
-    border-top: 1px solid var(--rule);
-    padding-top: 12px;
-  }
-  :global(.js) #carousel:not([hidden]) + #listing {
-    display: none;
+  @media (max-width: 47rem) {
+    article {
+      grid-template-columns: 100%;
+      gap: 1rem;
+      align-content: space-between;
+    }
+    .facts {
+      align-self: start;
+    }
+    .actions {
+      gap: 0.85rem;
+    }
+    .actions .solid {
+      padding-inline: 0.85rem;
+    }
   }
 </style>

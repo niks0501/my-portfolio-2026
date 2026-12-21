@@ -57,20 +57,7 @@ export function technologyLogo(name: Technology) {
   const icon = icons.icons[technologies[name].icon];
   if (!icon) throw new Error(`Missing local logo for ${name}`);
   const { body, width = icons.width, height = icons.height } = icon;
-  // Only the letter or outline inherits the theme color, never the flame.
-  const palette = {
-    Astro: { paper: '#17191e', ink: '#f8f8f8' },
-    MySQL: { paper: '#00546b', ink: '#00ceff' },
-  };
-  const colors =
-    name === 'Astro' || name === 'MySQL' ? palette[name] : undefined;
-  return {
-    viewBox: `0 0 ${width} ${height}`,
-    body: colors
-      ? body.replace(`fill="${colors.paper}"`, 'fill="currentColor"')
-      : body,
-    colors,
-  };
+  return { viewBox: [0, 0, width, height].join(' '), body };
 }
 
 function mark(

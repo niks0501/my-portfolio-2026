@@ -1,4 +1,5 @@
 ---
+import Engraving from './Engraving.astro';
 import { badges, certificates, printedDate } from '../lib/badges';
 const certifications = badges.filter((b) => b.category === 'Certification');
 const courses = badges.length - certifications.length;
@@ -11,13 +12,13 @@ const folio = certificates.map((certificate) => ({
 
 <div id="badge-block">
   <div class="row">
-    <h2 id="badges-title" class="question">Badges</h2>
+    <h2 id="badges-title" class="display">Badges</h2>
     <span class="micro"
       >{certifications.length} certifications · {courses} courses</span
     >
   </div>
-  <div class="marks">
-    <ul class="track" id="badges" aria-labelledby="badges-title">
+  <div>
+    <ul class="rail" id="badges" aria-labelledby="badges-title">
       {
         badges.map((badge, index) => (
           <li data-credential={badge.credential}>
@@ -31,6 +32,7 @@ const folio = certificates.map((certificate) => ({
             >
               <img
                 class="art"
+                loading="lazy"
                 src={`/images/badges/${badge.file}`}
                 alt=""
                 width="300"
@@ -51,6 +53,8 @@ const folio = certificates.map((certificate) => ({
                 )
                 .map(({ certificate, when }) => (
                   <p class="d-print">
+                    <a href={certificate.image}>View certificate</a>
+                    <br />
                     {certificate.program}, {certificate.subject}.{' '}
                     {certificate.label} {when.full}.{' '}
                     {certificate.expiry && `${certificate.expiry}.`}
@@ -74,7 +78,15 @@ const folio = certificates.map((certificate) => ({
       >
     </button>
     <div class="inner">
-      <img id="badge-art" src="" alt="" width="300" height="300" />
+      <div class="medal">
+        <Engraving /><img
+          id="badge-art"
+          src=""
+          alt=""
+          width="300"
+          height="300"
+        />
+      </div>
       <div class="body">
         <p class="micro" id="badge-category"></p>
         <h2 id="badge-heading"></h2>
@@ -182,26 +194,8 @@ const folio = certificates.map((certificate) => ({
     font-size: clamp(1.45rem, 3vw, 1.9rem);
     margin-bottom: 0.5rem;
   }
-  #badge-block .marks {
-    position: relative;
-    margin-inline: calc(-1 * var(--gutter));
-  }
-  #badges {
-    display: flex;
-    justify-content: flex-start;
-    overflow-x: auto;
-    border-block: 1px solid;
-    padding: 12px 0;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-  }
-  #badges::-webkit-scrollbar {
-    display: none;
-  }
   #badges li {
-    flex: none;
-    width: 128px;
-    display: block;
+    flex: 1 0 7rem;
   }
   #badges .badge {
     display: flex;
@@ -237,18 +231,6 @@ const folio = certificates.map((certificate) => ({
     overflow-wrap: normal;
     min-height: 2.6em;
   }
-  #badges li[data-clone] .badge {
-    cursor: pointer;
-  }
-  @media (min-width: 100rem) {
-    #badges li {
-      width: 152px;
-    }
-    #badges .art {
-      width: 96px;
-      height: 96px;
-    }
-  }
   #badges .detail {
     display: none;
   }
@@ -276,37 +258,6 @@ const folio = certificates.map((certificate) => ({
   html:not(.js) #badges .d-summary {
     margin-top: 0.5rem;
   }
-  @media (prefers-reduced-motion: reduce) {
-    #badges {
-      flex-wrap: wrap;
-      justify-content: center;
-      padding-inline: 12px;
-    }
-    #badges li[data-clone] {
-      display: none;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    #built:not([data-paused])
-      #badges
-      :is(.badge:hover, .badge:focus-visible)
-      .art {
-      animation: badge-hop 360ms var(--ease) 1;
-    }
-    @keyframes badge-hop {
-      0%,
-      100% {
-        transform: none;
-      }
-      35% {
-        transform: translateY(-6px) rotate(-7deg);
-      }
-      70% {
-        transform: translateY(-2px) rotate(3deg);
-      }
-    }
-  }
-
   #badge-dialog {
     position: fixed;
     inset: 0;
@@ -344,8 +295,21 @@ const folio = certificates.map((certificate) => ({
   #badge-dialog::backdrop {
     background: rgb(0 0 0 / 0.6);
   }
+  .medal {
+    display: grid;
+    place-items: center;
+    max-width: 12rem;
+    justify-self: center;
+  }
+  .medal > * {
+    grid-area: 1/1;
+  }
+  .medal svg {
+    opacity: 0.65;
+  }
   #badge-art {
-    width: 100%;
+    position: relative;
+    width: 56%;
     height: auto;
     aspect-ratio: 1;
   }
@@ -423,7 +387,7 @@ const folio = certificates.map((certificate) => ({
       padding-top: 4rem;
     }
     #badge-art {
-      width: min(12rem, 60%);
+      width: 56%;
       justify-self: center;
     }
     #badge-dialog .body {
@@ -483,7 +447,7 @@ const folio = certificates.map((certificate) => ({
     width: auto;
     max-width: 100%;
     height: auto;
-    max-height: min(60dvh, 34rem);
+    max-height: min(40dvh, 22rem);
     margin-inline: auto;
     border: 1px solid var(--rule);
     background: #fff;
@@ -544,7 +508,8 @@ const folio = certificates.map((certificate) => ({
     border-bottom: 2px solid transparent;
   }
   .selectors .pick[aria-pressed='true'] {
-    border-bottom-color: var(--ink);
+    outline: 2px solid;
+    border-radius: 12px;
   }
   .selectors img {
     width: 56px;
@@ -584,9 +549,7 @@ const folio = certificates.map((certificate) => ({
   const image = field('cert-image') as HTMLImageElement;
   const fallback = field('cert-fallback');
   const picks = [...certSide.querySelectorAll<HTMLButtonElement>('.pick')];
-  const originals = [
-    ...track.querySelectorAll<HTMLButtonElement>('li:not([data-clone]) .badge'),
-  ];
+  const originals = [...track.querySelectorAll<HTMLButtonElement>('li .badge')];
   const credentialOf = (index: number) =>
     originals[index]!.closest('li')!.dataset.credential ?? '';
   let current = 0;
@@ -636,21 +599,16 @@ const folio = certificates.map((certificate) => ({
       `Certificate ${index + 1} of ${picks.length}`;
     current = Number(data.badge);
   }
-  async function choose(index: number, announce: boolean) {
+  function choose(index: number, announce: boolean) {
     index = (index + picks.length) % picks.length;
     fade?.cancel();
-    const timing = { duration: 90, easing: 'ease' };
-    if (motion.matches && announce) {
-      fade = print.animate([{ opacity: 1 }, { opacity: 0 }], timing);
-      fade.finished.catch(() => {});
-      await fade.finished.catch(() => {});
-      if (!dialog.open) return;
-    }
+    // Commit selection before animating so a second arrow advances from the new pick.
     paint(index);
-    if (motion.matches && announce) {
-      fade = print.animate([{ opacity: 0 }, { opacity: 1 }], timing);
-      fade.finished.catch(() => {});
-    }
+    if (motion.matches && announce)
+      fade = print.animate([{ opacity: 0.35 }, { opacity: 1 }], {
+        duration: 180,
+        easing: 'ease',
+      });
     if (announce)
       field('badge-live').textContent =
         `${picks[index]!.dataset.subject}, certificate ${index + 1} of ${picks.length}`;
@@ -752,7 +710,7 @@ const folio = certificates.map((certificate) => ({
       const step = e.key === 'ArrowLeft' ? -1 : 1;
       if (onCert) {
         const next = (pick + step + picks.length) % picks.length;
-        void choose(next, true);
+        choose(next, true);
         if (inSelectors) picks[next]!.focus();
       } else show(current + step, true);
     } else if (e.key === 'Tab') {

@@ -1,7 +1,7 @@
 ---
 import { profile, experience } from '../lib/profile';
 import { caseUrl } from '../lib/projects';
-import ProjectMark from './ProjectMark.astro';
+import Showcase from './Showcase.astro';
 import SkillsReference from './SkillsReference.astro';
 import type { Project } from '../types/project';
 interface Props {
@@ -9,41 +9,32 @@ interface Props {
 }
 const { education } = profile;
 const { projects } = Astro.props;
-const slugOf = (name: string) =>
-  projects.find((p) => p.title === name)?.slug ?? '';
+const roles = experience.map(({ name, dates, role }) => ({
+  label: name,
+  note: dates + ' · ' + role,
+  project: projects.find((p) => p.title === name)!,
+}));
 ---
 
 <section id="about" class="chapter">
-  <h2 class="label"><span>02</span>About</h2>
+  <h2 class="label"><span>02 / Profile</span>About me</h2>
   <p class="note">
     In <a href={caseUrl(projects, 'Dirty2Data')}>Dirty2Data</a>, I built an undo
     button for the moment you realize you’ve just deleted the wrong rows.
   </p>
-</section>
-<section id="experience" class="chapter">
-  <h2 class="label"><span>03</span>Project roles</h2>
-  <ol class="timeline">
-    {
-      experience.map(({ name, dates, role }) => (
-        <li>
-          <span class="micro">{dates}</span>
-          <ProjectMark slug={slugOf(name)} />
-          <span class="what">
-            <a href={caseUrl(projects, name)}>{name}</a>
-            <span>{role}</span>
-          </span>
-        </li>
-      ))
-    }
-  </ol>
-  <h3 class="micro baseline">Education</h3>
-  <p class="school">{education.school}</p>
-  <p>{education.degree}</p>
-  <p class="micro">{education.dates}</p>
-  <p class="micro">{profile.status}</p>
+  <div id="experience">
+    <h3 class="display">Project roles</h3><Showcase items={roles} fan />
+  </div><div class="education">
+    <h3 class="display">Education</h3><div>
+      <p class="school">{education.school}</p>
+      <p>{education.degree}</p>
+      <p class="micro">{education.dates}</p>
+      <p class="micro">{profile.status}</p>
+    </div>
+  </div>
 </section>
 <section id="skills" class="chapter">
-  <h2 class="label"><span>04</span>Skills</h2>
+  <h2 class="label"><span>03 / Toolkit</span>Skills</h2>
   <SkillsReference {projects} />
 </section>
 <style>
@@ -54,52 +45,32 @@ const slugOf = (name: string) =>
     text-wrap: pretty;
   }
   .note a {
-    display: inline;
-    min-height: 0;
+    display: inline-flex;
+    vertical-align: baseline;
     font: inherit;
   }
-  .timeline {
-    border-left: 2px solid;
-    margin-left: 0.4rem;
+  #experience {
+    margin-top: 3rem;
   }
-  .timeline li {
-    display: grid;
-    grid-template-columns: 9rem auto 1fr;
-    gap: 0.5rem 1.25rem;
-    align-items: center;
-    padding: 14px 0 14px 1.25rem;
-    border-bottom: 1px solid var(--rule);
-  }
-  .what {
-    display: grid;
-    justify-items: start;
-    text-align: left;
-    font: 500 clamp(1.15rem, 3vw, 1.6rem)/1.27 var(--display);
-  }
-  .what a {
-    font: inherit;
-    min-height: 44px;
-    justify-content: flex-start;
-  }
-  .what span {
-    font-size: 0.9375rem;
-    line-height: 1.4;
-    letter-spacing: 0;
-  }
-  .baseline {
-    margin-top: clamp(2rem, 5vw, 3.5rem);
-    padding-top: 1rem;
+  .education {
     border-top: 3px double;
+    padding-top: 2rem;
+    display: grid;
+    gap: 1.5rem;
   }
   .school {
-    font: 500 clamp(1.3rem, 3.4vw, 1.9rem)/1.25 var(--display);
+    font: 500 clamp(1.35rem, 2.8vw, 2rem)/1.25 var(--display);
+    margin-bottom: 0.75rem;
   }
-  @media (max-width: 37rem) {
-    .timeline li {
-      grid-template-columns: auto 1fr;
-    }
-    .timeline li .micro {
-      grid-column: 1 / -1;
+  .micro {
+    margin-top: 0.5rem;
+  }
+  #skills {
+    border-block: 3px double;
+  }
+  @media (min-width: 44rem) {
+    .education {
+      grid-template-columns: 36% 1fr;
     }
   }
 </style>
