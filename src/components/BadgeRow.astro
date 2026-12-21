@@ -1,7 +1,13 @@
 ---
-import { badges } from '../lib/badges';
+import { badges, certificates, printedDate } from '../lib/badges';
 const certifications = badges.filter((b) => b.category === 'Certification');
 const courses = badges.length - certifications.length;
+const folio = certificates.map((certificate) => ({
+  certificate,
+  when: printedDate(certificate.date),
+  badgeIndex: badges.findIndex((b) => b.credential === certificate.key),
+}));
+const longest = folio.map(({ certificate }) => certificate.subject);
 ---
 
 <div id="badge-block">
@@ -15,7 +21,7 @@ const courses = badges.length - certifications.length;
     <ul class="track" id="badges" aria-labelledby="badges-title">
       {
         badges.map((badge, index) => (
-          <li>
+          <li data-credential={badge.credential}>
             <button
               type="button"
               disabled
@@ -40,6 +46,17 @@ const courses = badges.length - certifications.length;
               <p class="d-issuer">{badge.issuer}</p>
               <p class="d-dates">{badge.dates}</p>
               <p class="d-summary">{badge.summary}</p>
+              {folio
+                .filter(
+                  ({ certificate }) => certificate.key === badge.credential,
+                )
+                .map(({ certificate, when }) => (
+                  <p class="d-print">
+                    {certificate.program}, {certificate.subject}.{' '}
+                    {certificate.label} {when.full}.{' '}
+                    {certificate.expiry && `${certificate.expiry}.`}
+                  </p>
+                ))}
             </div>
           </li>
         ))
@@ -60,6 +77,9 @@ const courses = badges.length - certifications.length;
         <p id="badge-issuer"></p>
         <p id="badge-dates"></p>
         <p id="badge-summary"></p>
+        <button type="button" id="badge-view-cert" class="view-cert" hidden
+          >View certificate</button
+        >
         <div class="pager">
           <button type="button" id="badge-prev"
             ><span aria-hidden="true">←</span> Previous</button
@@ -69,6 +89,70 @@ const courses = badges.length - certifications.length;
             >Next <span aria-hidden="true">→</span></button
           >
         </div>
+      </div>
+    </div>
+    <div class="folio" id="cert-side" hidden>
+      <div class="folio-bar">
+        <button type="button" id="cert-back"
+          ><span aria-hidden="true">←</span> Badge details</button
+        >
+        <span id="cert-position"></span>
+      </div>
+      <div class="print-wrap">
+        <article class="print" id="cert-print">
+          <span class="reg tl" aria-hidden="true"></span>
+          <span class="reg tr" aria-hidden="true"></span>
+          <span class="reg bl" aria-hidden="true"></span>
+          <span class="reg br" aria-hidden="true"></span>
+          <p class="micro" id="cert-program"></p>
+          <div class="sheet">
+            <div class="subject">
+              <h2 id="cert-subject"></h2>
+              {
+                longest.map((subject) => (
+                  <span class="size" aria-hidden="true">
+                    {subject}
+                  </span>
+                ))
+              }
+            </div>
+            <div class="day">
+              <p class="micro" id="cert-label"></p>
+              <p class="num" id="cert-day"></p>
+              <p id="cert-month"></p>
+            </div>
+          </div>
+          <p class="expiry" id="cert-expiry"></p>
+        </article>
+      </div>
+      <div class="selectors" role="group" aria-label="Certificates">
+        {
+          folio.map(({ certificate, when, badgeIndex }) => (
+            <button
+              type="button"
+              class="pick"
+              aria-pressed="false"
+              data-key={certificate.key}
+              data-badge={badgeIndex}
+              data-program={certificate.program}
+              data-subject={certificate.subject}
+              data-label={certificate.label}
+              data-day={when.day}
+              data-month={when.month}
+              data-expiry={certificate.expiry ?? ''}
+              aria-label={badges[badgeIndex]!.title}
+            >
+              <img
+                src={`/images/badges/${badges[badgeIndex]!.file}`}
+                alt=""
+                width="300"
+                height="300"
+                decoding="async"
+              />
+              <span>{badges[badgeIndex]!.caption}</span>
+            </button>
+          ))
+        }
       </div>
     </div>
     <p class="sr" id="badge-live" role="status" aria-live="polite"></p>
@@ -290,7 +374,7 @@ const courses = badges.length - certifications.length;
     stroke-width: 2;
     stroke-linecap: round;
   }
-  #badge-dialog .pager button {
+  #badge-dialog :is(.pager, .folio-bar) button {
     gap: 0.4em;
   }
   #badge-dialog .pager {
@@ -330,6 +414,172 @@ const courses = badges.length - certifications.length;
       padding-right: 0;
     }
   }
+  #badge-dialog [hidden] {
+    display: none !important;
+  }
+  #badge-view-cert {
+    margin-top: 1rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+  }
+  #badge-view-cert:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  #badge-dialog .folio {
+    box-sizing: border-box;
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: clamp(1rem, 4vw, 2rem);
+  }
+  .folio-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding-right: 3.5rem;
+    min-height: 44px;
+  }
+  #cert-position {
+    font:
+      normal 0.8125rem/1.3 'Courier New',
+      monospace;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+  }
+  .print-wrap {
+    margin-top: 1rem;
+  }
+  .print {
+    position: relative;
+    box-sizing: border-box;
+    padding: clamp(2rem, 6vw, 3.25rem) clamp(1.75rem, 6vw, 3.5rem);
+    background: #fff;
+    color: #181818;
+    border: 1px solid #c9c9c9;
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.08);
+  }
+  .print .micro {
+    font:
+      normal 0.75rem/1.4 'Courier New',
+      monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .reg {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 0 solid #181818;
+  }
+  .reg.tl {
+    top: 10px;
+    left: 10px;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+  .reg.tr {
+    top: 10px;
+    right: 10px;
+    border-top-width: 1px;
+    border-right-width: 1px;
+  }
+  .reg.bl {
+    bottom: 10px;
+    left: 10px;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+  }
+  .reg.br {
+    bottom: 10px;
+    right: 10px;
+    border-bottom-width: 1px;
+    border-right-width: 1px;
+  }
+  .print .sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.5rem;
+    align-items: end;
+    margin-top: 1.25rem;
+  }
+  .subject {
+    display: grid;
+  }
+  .subject > * {
+    grid-area: 1 / 1;
+  }
+  .subject h2 {
+    margin: 0;
+    font: 500 clamp(1.5rem, 4.2vw, 2.15rem) / 1.15 var(--display);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .subject .size {
+    visibility: hidden;
+    font: 500 clamp(1.5rem, 4.2vw, 2.15rem) / 1.15 var(--display);
+    letter-spacing: -0.03em;
+    pointer-events: none;
+  }
+  .print .day {
+    text-align: right;
+  }
+  .print .num {
+    font: 500 clamp(4rem, 12vw, 6.5rem) / 0.9 var(--display);
+    letter-spacing: -0.05em;
+  }
+  .print .expiry {
+    margin-top: 1.5rem;
+    min-height: 1.4em;
+    font-size: 0.875rem;
+  }
+  .selectors {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .selectors .pick {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 44px;
+    padding: 6px 4px 4px;
+    background: transparent;
+    color: inherit;
+    text-decoration: none;
+    text-align: center;
+    border-bottom: 2px solid transparent;
+  }
+  .selectors .pick[aria-pressed='true'] {
+    border-bottom-color: var(--ink);
+  }
+  .selectors img {
+    width: 56px;
+    height: 56px;
+  }
+  .selectors .pick span {
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  @media (max-width: 37rem) {
+    .print .sheet {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+    .print .day {
+      text-align: left;
+    }
+    .selectors {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  html:not(.js) #badges .d-print {
+    margin-top: 0.5rem;
+  }
   html.modal-open,
   html.modal-open body {
     overflow: hidden;
@@ -339,16 +589,26 @@ const courses = badges.length - certifications.length;
   }
 </style>
 <script>
+  import { motion } from '../lib/motion';
   const track = document.querySelector<HTMLElement>('#badges')!;
   const dialog = document.querySelector<HTMLDialogElement>('#badge-dialog')!;
   const field = (id: string) => dialog.querySelector<HTMLElement>(`#${id}`)!;
   const closeButton = field('badge-close') as HTMLButtonElement;
+  const viewCert = field('badge-view-cert') as HTMLButtonElement;
+  const badgeSide = dialog.querySelector<HTMLElement>('.inner')!;
+  const certSide = field('cert-side');
+  const print = field('cert-print');
+  const picks = [...certSide.querySelectorAll<HTMLButtonElement>('.pick')];
   const originals = [
     ...track.querySelectorAll<HTMLButtonElement>('li:not([data-clone]) .badge'),
   ];
+  const credentialOf = (index: number) =>
+    originals[index]!.closest('li')!.dataset.credential ?? '';
   let current = 0;
+  let pick = 0;
   let opener: HTMLElement | undefined;
   let scrollY = 0;
+  let fade: Animation | undefined;
 
   function show(index: number, announce: boolean) {
     current = (index + originals.length) % originals.length;
@@ -361,22 +621,89 @@ const courses = badges.length - certifications.length;
     field('badge-issuer').textContent = text('.d-issuer');
     field('badge-dates').textContent = text('.d-dates');
     field('badge-summary').textContent = text('.d-summary');
+    viewCert.hidden = !credentialOf(current);
     const position = `${current + 1} of ${originals.length}`;
     field('badge-position').textContent = position;
     if (announce)
       field('badge-live').textContent = `${text('.d-title')}, ${position}`;
   }
-  function open(index: number) {
-    opener = originals[index];
-    scrollY = window.scrollY;
+
+  function paint(index: number) {
+    pick = index;
+    const data = picks[index]!.dataset;
+    field('cert-program').textContent = data.program!;
+    field('cert-subject').textContent = data.subject!;
+    field('cert-label').textContent = data.label!;
+    field('cert-day').textContent = data.day!;
+    field('cert-month').textContent = data.month!;
+    field('cert-expiry').textContent = data.expiry ?? '';
+    picks.forEach((button, i) =>
+      button.setAttribute('aria-pressed', String(i === index)),
+    );
+    field('cert-position').textContent =
+      `Certificate ${index + 1} of ${picks.length}`;
+    current = Number(data.badge);
+  }
+  async function choose(index: number, announce: boolean) {
+    index = (index + picks.length) % picks.length;
+    fade?.cancel();
+    const timing = { duration: 90, easing: 'ease' };
+    if (motion.matches && announce) {
+      fade = print.animate([{ opacity: 1 }, { opacity: 0 }], timing);
+      fade.finished.catch(() => {});
+      await fade.finished.catch(() => {});
+      if (!dialog.open) return;
+    }
+    paint(index);
+    if (motion.matches && announce) {
+      fade = print.animate([{ opacity: 0 }, { opacity: 1 }], timing);
+      fade.finished.catch(() => {});
+    }
+    if (announce)
+      field('badge-live').textContent =
+        `${picks[index]!.dataset.subject}, certificate ${index + 1} of ${picks.length}`;
+  }
+
+  function side(name: 'badge' | 'cert') {
+    const cert = name === 'cert';
+    badgeSide.hidden = cert;
+    certSide.hidden = !cert;
+    dialog.setAttribute(
+      'aria-labelledby',
+      cert ? 'cert-subject' : 'badge-heading',
+    );
+    closeButton.setAttribute(
+      'aria-label',
+      cert ? 'Close certificate' : 'Close badge details',
+    );
+  }
+  function certificate(key: string, announce: boolean) {
+    const index = picks.findIndex((button) => button.dataset.key === key);
+    if (index < 0) return false;
+    side('cert');
+    fade?.cancel();
+    paint(index);
+    field('badge-live').textContent = announce
+      ? `${picks[index]!.dataset.subject}, certificate ${index + 1} of ${picks.length}`
+      : '';
+    return true;
+  }
+  function open(index: number, key?: string) {
     show(index, false);
+    scrollY = window.scrollY;
+    side('badge');
     field('badge-live').textContent = '';
+    if (key) certificate(key, false);
     document.documentElement.classList.add('modal-open');
     dialog.showModal();
-    closeButton.focus();
+    (key
+      ? picks.find((button) => button.dataset.key === key)!
+      : closeButton
+    ).focus();
     document.dispatchEvent(new Event('badges:modal'));
   }
   function release() {
+    fade?.cancel();
     document.documentElement.classList.remove('modal-open');
     window.scrollTo(0, scrollY);
     opener?.focus({ preventScroll: true });
@@ -387,20 +714,53 @@ const courses = badges.length - certifications.length;
   track.addEventListener('click', (e) => {
     const badge = (e.target as Element).closest<HTMLElement>('.badge');
     if (!badge || !track.contains(badge)) return;
+    opener = originals[Number(badge.dataset.index)];
     open(Number(badge.dataset.index));
+  });
+  // Entry points outside the strip, such as the certification list.
+  document.addEventListener('click', (e) => {
+    const trigger = (e.target as Element).closest<HTMLElement>(
+      '[data-view-certificate]',
+    );
+    if (!trigger) return;
+    const key = trigger.dataset.viewCertificate!;
+    const index = picks.findIndex((button) => button.dataset.key === key);
+    if (index < 0) return;
+    opener = trigger;
+    open(Number(picks[index]!.dataset.badge), key);
   });
   closeButton.onclick = () => dialog.close();
   field('badge-prev').onclick = () => show(current - 1, true);
   field('badge-next').onclick = () => show(current + 1, true);
+  viewCert.onclick = () => {
+    const key = credentialOf(current);
+    if (!certificate(key, true)) return;
+    picks[pick]!.focus();
+  };
+  field('cert-back').onclick = () => {
+    show(current, true);
+    side('badge');
+    viewCert.focus();
+  };
+  picks.forEach((button, i) => (button.onclick = () => choose(i, true)));
   dialog.addEventListener('close', release);
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) dialog.close();
   });
   dialog.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') show(current - 1, true);
-    else if (e.key === 'ArrowRight') show(current + 1, true);
-    else if (e.key === 'Tab') {
-      const stops = [...dialog.querySelectorAll<HTMLElement>('button')];
+    const onCert = !certSide.hidden;
+    const inSelectors = onCert && !!(e.target as Element).closest('.selectors');
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const step = e.key === 'ArrowLeft' ? -1 : 1;
+      if (onCert) {
+        void choose(pick + step, true);
+        if (inSelectors)
+          picks[(pick + step + picks.length) % picks.length]!.focus();
+      } else show(current + step, true);
+    } else if (e.key === 'Tab') {
+      const stops = [...dialog.querySelectorAll<HTMLElement>('button')].filter(
+        (button) => !button.closest('[hidden]') && !button.hidden,
+      );
       const first = stops[0]!;
       const last = stops[stops.length - 1]!;
       const here = document.activeElement;
