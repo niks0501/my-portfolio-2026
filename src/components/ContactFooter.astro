@@ -4,7 +4,26 @@ import { EMAIL, SOCIAL_LINKS } from '../lib/constants';
 
 <section id="contact" class="chapter">
   <h2 class="label"><span>08</span>Contact</h2>
-  <p class="headline">Get in touch.</p>
+  <svg
+    class="band"
+    viewBox="0 0 700 56"
+    aria-hidden="true"
+    focusable="false"
+    preserveAspectRatio="none"
+  >
+    {
+      [0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <path
+          d={`M0 ${8 + i * 6.7}C180 ${8 + i * 6.7} 220 ${48 - i * 6.7 + 4} 400 ${28} S600 ${8 + i * 6.7} 700 ${8 + i * 6.7}`}
+        />
+      ))
+    }
+  </svg>
+  <p class="headline">Can I train with your team?</p>
+  <p class="invite">
+    I’m looking for on-the-job training in web or software development. Write to
+    me at <span class="address">{EMAIL}</span>.
+  </p>
   <div class="actions">
     <a id="email" class="solid" href={`mailto:${EMAIL}`}>Email me</a>
     <button type="button" class="enhanced" id="copy">Copy email</button>
@@ -34,11 +53,34 @@ import { EMAIL, SOCIAL_LINKS } from '../lib/constants';
       status.textContent = 'Email copied.';
       if (motion.matches) status.classList.add('animating');
     } catch {
-      status.textContent = 'Copy unavailable. Use “Email me” instead.';
+      status.textContent = `Copy unavailable. Write to ${address} or use “Email me”.`;
     }
   });
 </script>
 <style>
+  .band {
+    display: block;
+    width: 100%;
+    height: clamp(2.5rem, 8vw, 4.5rem);
+    margin-bottom: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    vector-effect: non-scaling-stroke;
+  }
+  .band path {
+    vector-effect: non-scaling-stroke;
+  }
+  .headline {
+    font-size: min(8vw, 5rem);
+  }
+  .invite {
+    max-width: 40rem;
+    margin-top: 1rem;
+  }
+  .address {
+    overflow-wrap: anywhere;
+  }
   [role='status'] {
     padding-block: 0.65rem;
     min-height: 4.5em;
@@ -52,6 +94,9 @@ import { EMAIL, SOCIAL_LINKS } from '../lib/constants';
   footer a {
     font: inherit;
     text-decoration: none;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
   }
   footer a:hover {
     text-decoration: underline;

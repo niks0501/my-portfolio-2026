@@ -22,7 +22,7 @@ const projects = await getProjects();
     <ProjectsSection projects={projects} />
     <AboutSection {projects} />
     <GitHubSection />
-    <ServicesSection />
+    <ServicesSection {projects} />
     <ResumeSection {projects} />
     <ContactFooter />
   </main>
