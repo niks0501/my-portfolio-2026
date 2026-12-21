@@ -81,6 +81,7 @@ const sections = Object.entries({
 </dialog>
 <script>
   import { motion } from '../lib/motion';
+  import { themeReveal } from '../lib/themeReveal';
   import { sheetMotion, type SheetPhase } from '../lib/sheet';
   const opener = document.querySelector<HTMLButtonElement>('.sections-open')!;
   const sheet = document.querySelector<HTMLDialogElement>('#sections')!;
@@ -179,7 +180,7 @@ const sections = Object.entries({
       'meta[name="theme-color"]',
     )!.content = dark ? '#171717' : '#ffffff';
   }
-  toggle.addEventListener('click', () => {
+  function flip() {
     const dark = document.documentElement.classList.toggle('dark');
     syncTheme();
     try {
@@ -187,6 +188,27 @@ const sections = Object.entries({
     } catch {
       /* Keep the switch functional without persistence. */
     }
+  }
+  toggle.addEventListener('click', () => {
+    const box = toggle.getBoundingClientRect();
+    const reveal = themeReveal(
+      box.left + box.width / 2,
+      box.top + box.height / 2,
+      innerWidth,
+      innerHeight,
+      !motion.matches,
+    );
+    if (!reveal || !document.startViewTransition) return flip();
+    const transition = document.startViewTransition(flip);
+    transition.ready.then(
+      () => {
+        document.documentElement.animate(
+          { clipPath: reveal.clipPath },
+          { ...reveal.timing, pseudoElement: '::view-transition-new(root)' },
+        );
+      },
+      () => {},
+    );
   });
   window.addEventListener('pageshow', () => {
     try {

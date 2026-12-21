@@ -117,7 +117,7 @@ This is the design authority for the [homepage](src/pages/index.astro), case stu
 
 ### Neutral
 
-Read each pair as a role, not a fixed brightness. Paper is the default. Ink adds `.dark` to the root. The [layout](src/layouts/BaseLayout.astro) restores a saved dark theme before paint; [navigation](src/components/Navbar.astro) updates `theme`, the browser theme color and the pressed state. Storage failure must not block switching.
+Read each pair as a role, not a fixed brightness. Paper is the default. Ink adds `.dark` to the root. The [layout](src/layouts/BaseLayout.astro) restores a saved dark theme before paint; [navigation](src/components/Navbar.astro) updates `theme`, the browser theme color and the pressed state. Storage failure must not block switching. Switching themes reveals the new theme in a circle that grows from the toggle's centre to the farthest corner over 560ms on `--ease` via the View Transitions API ([theme reveal](src/lib/themeReveal.ts)); reduced motion or a browser without view transitions switches instantly.
 
 | CSS property | Paper token | Ink token    | Use                                       |
 | ------------ | ----------- | ------------ | ----------------------------------------- |
@@ -246,6 +246,7 @@ Use `--turn: 420ms` and `--ease: cubic-bezier(0.2, 0.73, 0.19, 1)` for frame, ga
 
 | Feedback                                     | Duration and easing                                                                                            |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Ink / Paper theme switch                     | 560ms circular reveal from the toggle, `--ease`; instant under reduced motion                                  |
 | Copy success                                 | 140ms, `--ease`                                                                                                |
 | Disclosure entrance and stack mark transform | 160ms, `--ease`                                                                                                |
 | Loaded screen / certificate change           | 180ms, `--ease` / `ease` respectively                                                                          |
