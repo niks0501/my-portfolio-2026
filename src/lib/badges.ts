@@ -8,6 +8,90 @@ export interface Badge {
   issuer: string;
   dates: string;
   summary: string;
+  credential?: CredentialKey;
+}
+
+// Stable keys join a badge, a résumé entry and a printed award. Never match by
+// position or by title: Data Analytics and Data Analytics Essentials differ.
+export const credentialKeys = {
+  excel: 'mos-excel-2016',
+  databases: 'its-databases',
+  device: 'its-device-configuration-and-management',
+  analytics: 'its-data-analytics',
+} as const;
+export type CredentialKey =
+  (typeof credentialKeys)[keyof typeof credentialKeys];
+
+// Only what the award prints. No recipient line, code, signature, verification
+// link or live status, and no expiry date is calculated.
+export interface Certificate {
+  key: CredentialKey;
+  program: string;
+  subject: string;
+  label: 'Awarded' | 'Achieved';
+  date: string;
+  expiry?: string;
+}
+
+export const certificates: readonly Certificate[] = [
+  {
+    key: credentialKeys.excel,
+    program: 'Microsoft Office Specialist',
+    subject: 'Office Excel® 2016',
+    label: 'Achieved',
+    date: '2023-12-07',
+  },
+  {
+    key: credentialKeys.databases,
+    program: 'Information Technology Specialist',
+    subject: 'Databases',
+    label: 'Awarded',
+    date: '2025-05-14',
+  },
+  {
+    key: credentialKeys.device,
+    program: 'Information Technology Specialist',
+    subject: 'Device Configuration and Management',
+    label: 'Awarded',
+    date: '2025-12-15',
+    expiry: 'Expires five years after issue',
+  },
+  {
+    key: credentialKeys.analytics,
+    program: 'Information Technology Specialist',
+    subject: 'Data Analytics',
+    label: 'Awarded',
+    date: '2026-05-25',
+    expiry: 'Expires five years after issue',
+  },
+];
+
+const months = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+export function printedDate(iso: string) {
+  const [year, month, day] = iso.split('-').map(Number) as [
+    number,
+    number,
+    number,
+  ];
+  const monthName = months[month - 1]!;
+  return {
+    day: String(day),
+    month: `${monthName} ${year}`,
+    full: `${day} ${monthName} ${year}`,
+  };
 }
 
 const certiport = 'Certiport, a Pearson VUE business';
@@ -16,6 +100,7 @@ const certiport = 'Certiport, a Pearson VUE business';
 export const badges: readonly Badge[] = [
   {
     file: 'microsoft-office-specialist-excel-office-2016.png',
+    credential: credentialKeys.excel,
     caption: 'Excel',
     title: 'Microsoft Office Specialist – Excel (Office 2016)',
     category: 'Certification',
@@ -26,6 +111,7 @@ export const badges: readonly Badge[] = [
   },
   {
     file: 'it-specialist-databases.png',
+    credential: credentialKeys.databases,
     caption: 'Databases',
     title: 'IT Specialist – Databases',
     category: 'Certification',
@@ -36,6 +122,7 @@ export const badges: readonly Badge[] = [
   },
   {
     file: 'it-specialist-device-configuration-and-management.png',
+    credential: credentialKeys.device,
     caption: 'Device Configuration',
     title: 'IT Specialist – Device Configuration and Management',
     category: 'Certification',
@@ -46,6 +133,7 @@ export const badges: readonly Badge[] = [
   },
   {
     file: 'it-specialist-data-analytics.png',
+    credential: credentialKeys.analytics,
     caption: 'Data Analytics',
     title: 'IT Specialist – Data Analytics',
     category: 'Certification',

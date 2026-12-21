@@ -1,3 +1,5 @@
+import { credentialKeys, type CredentialKey } from './badges';
+
 export const profile = {
   field: 'Software engineering',
   status: 'Fourth-year BSIT student',
@@ -102,12 +104,32 @@ export const alsoUsed = [
   'KNIME',
 ] as const;
 
-export const certifications = [
+export const certifications: readonly {
+  name: string;
+  year: number;
+  credential?: CredentialKey;
+}[] = [
   { name: 'PhilNITS IT Passport (IP) Certification', year: 2026 },
-  { name: 'IT Specialist – Databases', year: 2025 },
-  { name: 'IT Specialist – Data Analytics', year: 2026 },
-  { name: 'IT Specialist – Device Configuration and Management', year: 2025 },
-  { name: 'Microsoft Office Specialist – Excel', year: 2023 },
+  {
+    name: 'IT Specialist – Databases',
+    year: 2025,
+    credential: credentialKeys.databases,
+  },
+  {
+    name: 'IT Specialist – Data Analytics',
+    year: 2026,
+    credential: credentialKeys.analytics,
+  },
+  {
+    name: 'IT Specialist – Device Configuration and Management',
+    year: 2025,
+    credential: credentialKeys.device,
+  },
+  {
+    name: 'Microsoft Office Specialist – Excel',
+    year: 2023,
+    credential: credentialKeys.excel,
+  },
 ] as const;
 
 export const additionalTraining = [

@@ -1,5 +1,6 @@
 ---
 import { certifications, additionalTraining } from '../lib/profile';
+import { certificates, printedDate } from '../lib/badges';
 import { caseUrl } from '../lib/projects';
 import ProjectMark from './ProjectMark.astro';
 import type { Project } from '../types/project';
@@ -56,11 +57,31 @@ const services = [
       <h3 class="micro">Résumé certifications</h3>
       <ul>
         {
-          certifications.map(({ name, year }) => (
-            <li>
-              {name} · {year}
-            </li>
-          ))
+          certifications.map(({ name, year, credential }) => {
+            const printed = certificates.find((c) => c.key === credential);
+            return (
+              <li>
+                {name} · {year}
+                {printed && (
+                  <>
+                    <span class="facts">
+                      {' '}
+                      — {printed.label} {printedDate(printed.date).full}.{' '}
+                      {printed.expiry && `${printed.expiry}.`}
+                    </span>
+                    <button
+                      type="button"
+                      class="view"
+                      data-view-certificate={printed.key}
+                      aria-label={`View certificate, ${printed.subject}`}
+                    >
+                      View certificate
+                    </button>
+                  </>
+                )}
+              </li>
+            );
+          })
         }
       </ul>
       <h3 class="micro">Additional training</h3>
@@ -106,6 +127,17 @@ const services = [
   }
   details[open] .sign::after {
     content: '−';
+  }
+  .view {
+    display: flex;
+    margin-left: 0;
+  }
+  .facts {
+    margin-left: 0.3rem;
+  }
+  html:not(.js) .view,
+  html.js .facts {
+    display: none;
   }
   details li {
     padding: 10px 0;
