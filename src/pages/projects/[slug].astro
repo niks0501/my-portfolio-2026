@@ -43,21 +43,26 @@ const {
   jsonLd={getJsonLdProject(project, Astro.site!)}
 >
   <main id="main" tabindex="-1">
-    <article>
+    <article data-case>
       <nav class="row micro" aria-label="Case studies">
-        <a href="/#projects">← Selected work</a>
+        <a href="/#projects"
+          ><span class="arrow" aria-hidden="true">←</span> Selected work</a
+        >
         {
           next.slug !== project.slug && (
             <a
               href={`/projects/${next.slug}/`}
               aria-label={`Next project: ${next.title}`}
             >
-              Next: {next.title} →
+              Next: {next.title}
+              <span class="arrow" aria-hidden="true">
+                →
+              </span>
             </a>
           )
         }
       </nav>
-      <p class="micro">/projects/{project.slug}</p><h1 class="headline">
+      <p class="micro path">/projects/{project.slug}</p><h1 class="headline">
         {title}
       </h1>
       <p class="micro meta">
@@ -99,19 +104,73 @@ const {
         next.slug !== project.slug && (
           <a class="next" href={`/projects/${next.slug}/`}>
             <span class="micro">Next project</span>
-            <span class="display">{next.title} →</span>
+            <span class="display">
+              {next.title}
+              <span class="arrow" aria-hidden="true">
+                →
+              </span>
+            </span>
           </a>
         )
       }
     </article>
   </main>
 </BaseLayout>
+<script>
+  import { motion } from '../../lib/motion';
+
+  const article = document.querySelector<HTMLElement>('article[data-case]')!;
+
+  for (const summary of article.querySelectorAll('.details summary')) {
+    const details = summary.closest('details')!;
+    const body = summary.nextElementSibling!;
+    summary.addEventListener('click', () =>
+      body.classList.toggle('animating', motion.matches && !details.open),
+    );
+  }
+
+  // Only blocks that start below the first screen wait for a reveal; the rest
+  // arrive through the CSS beats, so nothing above the fold is ever hidden twice.
+  const pending = Array.from(
+    article.querySelectorAll<HTMLElement>(
+      ':scope > .gallery, :scope > .details, :scope > .stack, :scope > .actions, :scope > .next',
+    ),
+  ).filter((block) => block.getBoundingClientRect().top > innerHeight * 0.92);
+  function show(block: HTMLElement) {
+    block.classList.add('in');
+    observer.unobserve(block);
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries)
+        if (entry.isIntersecting) show(entry.target as HTMLElement);
+    },
+    { threshold: 0.12 },
+  );
+  function start() {
+    for (const block of pending) {
+      block.classList.add('rv');
+      observer.observe(block);
+    }
+  }
+  function stop() {
+    for (const block of pending) show(block);
+  }
+  if (motion.matches) start();
+  motion.addEventListener('change', () => (motion.matches ? start() : stop()));
+</script>
 <style>
   article {
-    margin: clamp(1.25rem, 3vw, 2.5rem) auto 4rem;
+    margin: clamp(0.75rem, 1.6vw, 1.25rem) auto clamp(1.75rem, 3.2vw, 2.25rem);
+    font-size: clamp(0.9375rem, 1.1vw, 1rem);
+    line-height: 1.5;
+  }
+  article .micro {
+    font-size: 0.75rem;
   }
   nav a {
     min-width: 44px;
+    gap: 0.35em;
     font: inherit;
     letter-spacing: 0;
   }
@@ -119,35 +178,36 @@ const {
     display: flex;
     align-items: center;
     gap: 0.3em;
-    margin: clamp(1.5rem, 4vw, 3rem) 0 0.75rem;
-    font-size: min(9.7vw, 5.8rem);
+    margin: clamp(0.9rem, 2.4vw, 1.6rem) 0 0.5rem;
+    font-size: clamp(1.85rem, 4.1vw, 3.35rem);
   }
   .story {
     border-top: 1px solid;
-    margin: clamp(1.25rem, 3vw, 2rem) 0 1rem;
-    padding-top: clamp(1.5rem, 4vw, 2.5rem);
+    margin: clamp(0.8rem, 1.6vw, 1.15rem) 0 0.7rem;
+    padding-top: clamp(0.85rem, 1.8vw, 1.25rem);
   }
   .story p {
-    margin-top: 1rem;
-    max-width: 68ch;
+    margin-top: 0.75rem;
   }
   .story .contribution {
-    margin-top: 0.75rem;
+    margin-top: 0.6rem;
+  }
+  .question {
+    font-size: clamp(1.25rem, 2.3vw, 1.85rem);
+    line-height: 1.18;
   }
   .process {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 0;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
     list-style: none;
-    padding: 1rem 0;
+    padding: 0.55rem 0;
     border-block: 1px solid var(--rule);
     counter-reset: step;
   }
   .process li {
     counter-increment: step;
-  }
-  .process li {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -160,18 +220,17 @@ const {
     display: grid;
     place-items: center;
     flex: none;
-    width: 1.8rem;
-    height: 1.8rem;
+    width: 1.5rem;
+    height: 1.5rem;
   }
   .limits {
-    max-width: 68ch;
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
     padding-left: 0.9rem;
     border-left: 2px solid currentColor;
+    font-size: 0.9375rem;
   }
   .details {
-    max-width: 68ch;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.5rem;
   }
   .details summary {
     display: flex;
@@ -194,30 +253,37 @@ const {
     margin-top: 0.5rem;
   }
   .stack {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
   }
-  .full {
-    min-width: 44px;
+  .actions {
+    margin-top: clamp(0.6rem, 1.5vw, 0.95rem);
+  }
+  .actions .solid {
+    padding: 0.6rem 1rem;
   }
   .next {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    margin-top: clamp(2rem, 6vw, 4rem);
-    padding-top: 1.25rem;
+    margin-top: clamp(1.15rem, 2.8vw, 1.85rem);
+    padding-top: 0.8rem;
     border-top: 1px solid;
     text-decoration: none;
   }
   .next .display {
+    font-size: clamp(1.3rem, 2.3vw, 1.85rem);
     text-decoration: underline;
     text-underline-offset: 6px;
     text-decoration-thickness: 1px;
+  }
+  .arrow {
+    display: inline-block;
   }
   @media (min-width: 64rem) {
     .story {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 5vw;
+      gap: clamp(1.5rem, 3.5vw, 3rem);
       align-items: start;
     }
     .story p:first-child {
@@ -227,9 +293,53 @@ const {
       margin: 0;
     }
   }
+  @media (max-width: 37rem) {
+    article .micro {
+      font-size: 0.71rem;
+    }
+  }
   @media (max-width: 34rem) {
     nav {
       gap: 0.4rem;
+    }
+  }
+  /* The gallery lives in a child component, so its wrapper needs :global. */
+  article > :global(.gallery) {
+    margin: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .arrow {
+      transition: transform 160ms var(--ease);
+    }
+    a:is(:hover, :focus-visible) > .arrow,
+    a:is(:hover, :focus-visible) > .display > .arrow {
+      transform: translateX(3px);
+    }
+    nav a:first-child:is(:hover, :focus-visible) > .arrow {
+      transform: translateX(-3px);
+    }
+    :global(html.js) :is(nav, .path, h1, .meta) {
+      animation: arrive var(--turn) var(--ease) backwards;
+    }
+    :global(html.js) .story {
+      animation: arrive var(--turn) var(--ease) 70ms backwards;
+    }
+    :global(html.js) :is(.process, .limits) {
+      animation: arrive var(--turn) var(--ease) 140ms backwards;
+    }
+    :global(html.js) .rv {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    :global(html.js) article > :global(.gallery.rv) {
+      transform: translateY(10px) scale(0.988);
+    }
+    :global(html.js) .rv.in {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity var(--turn) var(--ease),
+        transform var(--turn) var(--ease);
     }
   }
 </style>
