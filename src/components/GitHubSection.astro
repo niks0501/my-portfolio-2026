@@ -3,11 +3,18 @@ import ContributionGraph from './ContributionGraph.astro';
 import GitHubActivity from './GitHubActivity.astro';
 import { getContributions } from '../lib/contributions';
 
+import { SOCIAL_LINKS } from '../lib/constants';
 const snapshot = await getContributions();
 ---
 
 <section id="activity" class="chapter">
-  <h2 class="label"><span>05</span>GitHub activity</h2>
+  <div class="row">
+    <h2 class="label">
+      <span>04 / github.com/niks0501</span>GitHub activity
+    </h2><a href={SOCIAL_LINKS.github.href} aria-label="View GitHub profile"
+      >GitHub profile</a
+    >
+  </div>
   <div id="activity-graph">
     <GitHubActivity server:defer>
       <ContributionGraph slot="fallback" data={snapshot} />
@@ -32,3 +39,94 @@ const snapshot = await getContributions();
     observer.observe(host, { childList: true, subtree: true });
   }
 </script>
+<script>
+  class Calendar extends HTMLElement {
+    connectedCallback() {
+      const scroll = this.querySelector<HTMLElement>('.scroll');
+      const days = [
+        ...this.querySelectorAll<SVGRectElement>('rect[data-date]'),
+      ];
+      if (!scroll || !days.length) return;
+      const output = this.querySelector('output')!;
+      let pinned = days.length - 1;
+      let active = days[pinned]!;
+      function preview(day: SVGRectElement) {
+        active.removeAttribute('data-active');
+        active = day;
+        day.setAttribute('data-active', '');
+        const date = new Date(
+          day.dataset.date + 'T00:00:00Z',
+        ).toLocaleDateString('en', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+          timeZone: 'UTC',
+        });
+        output.textContent =
+          date +
+          ' · ' +
+          day.dataset.count +
+          (day.dataset.count === '1' ? ' contribution' : ' contributions');
+      }
+      const pin = (index: number) => {
+        pinned = (index + days.length) % days.length;
+        preview(days[pinned]!);
+        const box = active.getBoundingClientRect(),
+          bounds = scroll.getBoundingClientRect();
+        if (box.left < bounds.left || box.right > bounds.right)
+          scroll.scrollLeft += box.left - bounds.left - scroll.clientWidth / 2;
+      };
+      const move = (event: KeyboardEvent) => {
+        const delta: Record<string, number> = {
+          ArrowLeft: -1,
+          ArrowRight: 1,
+          ArrowUp: -7,
+          ArrowDown: 7,
+        };
+        const step = delta[event.key];
+        if (step) {
+          event.preventDefault();
+          pin(pinned + step);
+        }
+      };
+      scroll.onpointerover = (e) => {
+        if (e.pointerType === 'mouse' && e.target instanceof SVGRectElement)
+          preview(e.target);
+      };
+      scroll.onpointerleave = () => preview(days[pinned]!);
+      scroll.onclick = (e) => {
+        if (e.target instanceof SVGRectElement) pin(days.indexOf(e.target));
+      };
+      scroll.onkeydown = move;
+      this.querySelectorAll('button').forEach((button, i) => {
+        button.onclick = () => pin(pinned + (i ? 1 : -1));
+        button.onkeydown = move;
+      });
+      pin(pinned);
+      scroll.scrollLeft = scroll.scrollWidth;
+    }
+  }
+  customElements.define('contribution-calendar', Calendar);
+</script>
+<style>
+  #activity {
+    border-bottom: 1px solid var(--rule);
+  }
+  .row {
+    margin-bottom: 1.5rem;
+  }
+  .label {
+    margin: 0;
+  }
+  .label span {
+    text-transform: none;
+  }
+  @media (max-width: 32rem) {
+    .label {
+      font-size: clamp(1.55rem, 7vw, 2rem);
+    }
+    .row a {
+      font-size: 0.875rem;
+    }
+  }
+</style>

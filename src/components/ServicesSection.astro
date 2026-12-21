@@ -1,8 +1,8 @@
 ---
 import { certifications, additionalTraining } from '../lib/profile';
-import { certificates, printedDate } from '../lib/badges';
-import { caseUrl } from '../lib/projects';
-import ProjectMark from './ProjectMark.astro';
+import { badges, certificates, printedDate } from '../lib/badges';
+
+import Showcase from './Showcase.astro';
 import type { Project } from '../types/project';
 interface Props {
   projects: Project[];
@@ -28,23 +28,14 @@ const services = [
 ---
 
 <section id="services" class="chapter">
-  <h2 class="label"><span>06</span>Services</h2>
-  <ul class="offer">
-    {
-      services.map(([name, work, example]) => {
-        const slug = projects.find((p) => p.title === work)?.slug ?? '';
-        return (
-          <li>
-            <p class="display">{name}</p>
-            <p>
-              <ProjectMark {slug} />
-              <a href={caseUrl(projects, work)}>{work}</a> · {example}
-            </p>
-          </li>
-        );
-      })
-    }
-  </ul>
+  <h2 class="label"><span>05 / Practice</span>Services</h2>
+  <Showcase
+    items={services.map(([label, name, example]) => ({
+      label,
+      example,
+      project: projects.find((p) => p.title === name)!,
+    }))}
+  />
   <details id="certifications">
     <summary class="row"
       ><span>Certifications ({certifications.length})</span><span
@@ -58,9 +49,21 @@ const services = [
       <ul>
         {
           certifications.map(({ name, year, credential }) => {
+            const badge = badges.find(
+              (b) => credential && b.credential === credential,
+            );
             const printed = certificates.find((c) => c.key === credential);
             return (
               <li>
+                {badge && (
+                  <img
+                    src={'/images/badges/' + badge.file}
+                    alt=""
+                    width="38"
+                    height="38"
+                    loading="lazy"
+                  />
+                )}
                 {name} · {year}
                 {printed && (
                   <>
@@ -85,26 +88,38 @@ const services = [
         }
       </ul>
       <h3 class="micro">Additional training</h3>
-      <ul>{additionalTraining.map((item) => <li>{item}</li>)}</ul>
+      <ul>
+        {
+          additionalTraining.map((item, i) => (
+            <li>
+              <img
+                src={
+                  '/images/badges/' +
+                  badges.filter((b) => b.category === 'Course')[i]!.file
+                }
+                alt=""
+                width="38"
+                height="38"
+                loading="lazy"
+              />
+              {item}
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </details>
 </section>
 <style>
-  .offer li {
-    padding: 14px 0;
-    border-bottom: 1px solid var(--rule);
-  }
-  .offer p:last-child {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 0.7rem;
-    align-items: center;
-  }
-  .offer a {
-    font-size: 1rem;
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
+  @media (min-width: 48rem) {
+    details[open] > div {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 3vw;
+    }
+    details ul {
+      grid-row: 2;
+    }
   }
   details {
     margin-top: clamp(1.8rem, 5vw, 3rem);
@@ -138,6 +153,10 @@ const services = [
   html:not(.js) .view,
   html.js .facts {
     display: none;
+  }
+  details img {
+    display: inline-block;
+    margin-right: 0.6rem;
   }
   details li {
     padding: 10px 0;

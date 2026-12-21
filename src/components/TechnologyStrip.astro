@@ -1,11 +1,27 @@
 ---
-import TechnologyMark from './TechnologyMark.astro';
 import BadgeRow from './BadgeRow.astro';
 import {
   technologies,
   technologyLogo,
   type Technology,
 } from '../lib/technologies';
+import type { Project } from '../types/project';
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
+const related: Partial<Record<Technology, string>> = {
+  Laravel: 'porsca-pos',
+  Vue: 'pig-sikap',
+  React: 'dirty2data',
+  'TensorFlow Lite': 'caneguard',
+  MySQL: 'pig-sikap',
+  PHP: 'lumbangan-system',
+  Bootstrap: 'lumbangan-system',
+  Java: 'enrollment-management-system',
+  Python: 'whisper-transcriber',
+  'GitHub Actions': 'porsca-pos',
+};
 const names = Object.keys(technologies) as Technology[];
 ---
 
@@ -27,402 +43,223 @@ const names = Object.keys(technologies) as Technology[];
     ></svg
   >
   <div class="row">
-    <h2 id="built-title" class="question">Built with</h2>
-    <span class="pause enhanced">
-      <button
-        type="button"
-        id="travel"
-        aria-controls="technologies badges"
-        aria-label="Pause animation"
+    <h2 class="display" id="built-title">Built with</h2><div
+      class="row enhanced"
+    >
+      <button id="travel">Move both rows</button><button
+        class="round"
+        aria-label="Reverse both rows"
+        id="reverse">←</button
+      ><button class="round" aria-label="Advance both rows" id="advance"
+        >→</button
       >
-        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-          <path class="bars" d="M5 3v10M11 3v10"></path>
-          <path class="play" d="M5 3l8 5-8 5z"></path>
-        </svg>
-      </button>
-      <span id="travel-tip" role="tooltip" aria-hidden="true"
-        >Pause animation</span
-      >
-    </span>
+    </div>
   </div>
-  <div class="marks">
-    <ul class="track" id="technologies">
-      {
-        names.map((name) => (
-          <li>
-            <TechnologyMark
-              group="built"
-              label={name}
-              technology={name}
-              example={technologies[name].example}
-            />
-          </li>
-        ))
-      }
-    </ul>
+  <ul id="technologies" class="rail">
+    {
+      names.map((name, i) => (
+        <li>
+          <button aria-label={name} aria-pressed={i === 0}>
+            <svg aria-hidden="true">
+              <use href={'#logo-' + name.replaceAll(' ', '-')} />
+            </svg>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+  <div aria-live="polite">
+    {
+      names.map((name, i) => {
+        const project = projects.find((p) => p.slug === related[name]);
+        return (
+          <div
+            class="readout"
+            data-example={i}
+            data-on={i === 0 ? '' : undefined}
+          >
+            <p>
+              <strong>{name}</strong> · {technologies[name].example}
+            </p>
+            {project ? (
+              <a href={'/projects/' + project.slug + '/'}>{project.title} →</a>
+            ) : (
+              <a href="#about">About me ↓</a>
+            )}
+          </div>
+        );
+      })
+    }
   </div>
   <BadgeRow />
 </section>
-<style>
-  #built {
-    margin-top: 2rem;
-    padding-bottom: 1.5rem;
-  }
-  .pause {
-    position: relative;
-  }
-  #travel {
-    width: 44px;
-    color: color-mix(in srgb, var(--ink) 55%, var(--paper));
-    text-decoration: none;
-  }
-  #travel:is(:hover, :focus-visible) {
-    color: var(--ink);
-  }
-  #travel svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-  }
-  .play {
-    display: none;
-    fill: currentColor;
-    stroke-linejoin: round;
-  }
-  #travel[data-paused] .bars {
-    display: none;
-  }
-  #travel[data-paused] .play {
-    display: inline;
-  }
-  #travel-tip {
-    position: absolute;
-    z-index: 2;
-    right: 0;
-    top: 100%;
-    visibility: hidden;
-    white-space: nowrap;
-    background: var(--ink);
-    color: var(--paper);
-    padding: 4px 10px;
-    font:
-      14px/1.35 Arial,
-      sans-serif;
-  }
-  .pause:is(:hover, :has(:focus-visible), [data-tip]):not([data-dismissed])
-    #travel-tip {
-    visibility: visible;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .pause {
-      display: none;
-    }
-    .track :global([role='tooltip']) {
-      top: calc(100% + 6px) !important;
-    }
-  }
-  h2 {
-    font-size: clamp(1.45rem, 3vw, 1.9rem);
-    margin-bottom: 0.5rem;
-  }
-  .marks {
-    position: relative;
-    margin-inline: calc(-1 * var(--gutter));
-  }
-  .track {
-    display: flex;
-    justify-content: space-between;
-    overflow-x: auto;
-    border-block: 1px solid;
-    padding: 9px 6px;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-  }
-  .track::-webkit-scrollbar {
-    display: none;
-  }
-  li {
-    flex: none;
-    display: flex;
-  }
-  .track :global(.mark) {
-    padding-inline: clamp(16px, 2.5vw, 48px);
-    font-size: clamp(0.9375rem, 1vw, 1.125rem);
-    white-space: nowrap;
-  }
-  .track :global(svg) {
-    width: clamp(28px, 2vw, 34px);
-    height: clamp(28px, 2vw, 34px);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .track {
-      flex-wrap: wrap;
-    }
-    .track li[data-clone] {
-      display: none;
-    }
-  }
-  :global(html:not(.js)) .track {
-    flex-wrap: wrap;
-  }
-  :global(html:not(.js)) .track :global(button) {
-    pointer-events: none;
-  }
-</style>
 <script>
   import { motion } from '../lib/motion';
-  const section = document.querySelector<HTMLElement>('#built')!;
-  const control = document.querySelector<HTMLButtonElement>('#travel')!;
-  const pause = control.closest<HTMLElement>('.pause')!;
-  const tip = document.querySelector<HTMLElement>('#travel-tip')!;
-  let tipTimer = 0;
-  let paused = false;
-  try {
-    paused = localStorage.getItem('pauseStrip') === 'true';
-  } catch {
-    /* Keep the choice in memory when storage is denied. */
+  const tools = document.querySelector<HTMLElement>('#technologies')!,
+    badges = document.querySelector<HTMLElement>('#badges')!,
+    travel = document.querySelector<HTMLButtonElement>('#travel')!;
+  const marks = [...tools.querySelectorAll('button')],
+    examples = document.querySelectorAll<HTMLElement>('[data-example]');
+  let pinned = 0;
+  function show(index: number) {
+    marks.forEach((mark, i) => {
+      mark.setAttribute('aria-pressed', String(i === index));
+      examples[i]!.toggleAttribute('data-on', i === index);
+    });
   }
-  const SPEED = 32;
-  let frame = 0,
-    last = 0;
-
-  // One lane per row. dir 1 scrolls content left (scrollLeft grows); -1 moves it right.
-  interface Lane {
-    track: HTMLElement;
-    dir: 1 | -1;
-    items: HTMLElement[];
-    copies: number;
-    visible: boolean;
-    touching: boolean;
-    hovering: boolean;
-    running: boolean;
-    placed: boolean;
-    position: number;
-    written: number;
-    wanted(): number;
-    held(): boolean;
-    copy(li: HTMLElement): HTMLElement;
+  let turns: Animation[] = [];
+  function stop() {
+    for (const turn of turns) turn.cancel();
+    turns = [];
+    travel.textContent = 'Move both rows';
   }
-  function lane(
-    track: HTMLElement,
-    dir: 1 | -1,
-    wanted: (l: Lane) => number,
-    held: (l: Lane) => boolean,
-    copy: (li: HTMLElement) => HTMLElement,
-  ): Lane {
-    return {
-      track,
-      dir,
-      items: [...track.children] as HTMLElement[],
-      copies: 0,
-      visible: false,
-      touching: false,
-      hovering: false,
-      running: false,
-      placed: false,
-      position: track.scrollLeft,
-      written: track.scrollLeft,
-      wanted() {
-        return wanted(this);
-      },
-      held() {
-        return held(this);
-      },
-      copy,
-    };
-  }
-  const technologies = lane(
-    document.querySelector<HTMLElement>('#technologies')!,
-    1,
-    (l) => (overflows(l) ? 1 : 0),
-    (l) => l.track.matches(':hover,:focus-within,:has([aria-pressed=true])'),
-    (li) => {
-      // Technology copies stay inert so they add no tab stops or tips.
-      const copy = li.cloneNode(true) as HTMLElement;
-      copy.inert = true;
-      copy
-        .querySelectorAll('[aria-describedby]')
-        .forEach((node) => node.removeAttribute('aria-describedby'));
-      return copy;
-    },
-  );
-  const badges = lane(
-    document.querySelector<HTMLElement>('#badges')!,
-    -1,
-    (l) => {
-      // Enough whole sets that the row stays full however wide the screen is.
-      const width = l.items.reduce((sum, li) => sum + li.offsetWidth, 0);
-      return width ? Math.max(1, Math.ceil(l.track.clientWidth / width)) : 0;
-    },
-    (l) => l.hovering || l.track.matches(':has(:focus-visible)'),
-    (li) => {
-      // Pointer-only copies: every visible badge opens details, but only the
-      // seven originals are keyboard stops and screen-reader entries.
-      const copy = li.cloneNode(true) as HTMLElement;
-      const button = copy.querySelector('button')!;
-      const face = document.createElement('span');
-      face.className = button.className;
-      face.dataset.index = button.dataset.index;
-      face.append(...button.childNodes);
-      button.replaceWith(face);
-      copy.querySelector('.detail')?.remove();
-      return copy;
-    },
-  );
-  const lanes = [technologies, badges];
-
-  function overflows(l: Lane) {
-    return (
-      l.items.reduce((sum, li) => sum + li.offsetWidth, 0) + 12 >
-      l.track.clientWidth
+  function shift(rail: HTMLElement, forward: boolean) {
+    const items = [...rail.children];
+    const left = items.map((item) => item.getBoundingClientRect().left);
+    // Measure the interrupted pose before removing its transforms.
+    for (const item of items)
+      for (const turn of item.getAnimations()) turn.cancel();
+    const wrap = forward ? items[0]! : items.at(-1)!;
+    if (forward) rail.append(wrap);
+    else rail.prepend(wrap);
+    if (!motion.matches) return;
+    const offsets = items.map(
+      (item, i) => left[i]! - item.getBoundingClientRect().left,
     );
+    items.forEach((item, i) => {
+      turns.push(
+        item.animate(
+          item === wrap
+            ? [{ opacity: 0 }, { opacity: 1 }]
+            : [
+                { transform: 'translateX(' + offsets[i] + 'px)' },
+                { transform: 'none' },
+              ],
+          { duration: 420, easing: 'cubic-bezier(.2,.73,.19,1)' },
+        ),
+      );
+    });
   }
-  function period(l: Lane) {
-    const first = l.track.children[l.items.length] as HTMLElement | undefined;
-    return first ? first.offsetLeft - l.items[0]!.offsetLeft : 0;
-  }
-  // Cloned sets let a row travel one way and wrap without a visible jump.
-  function setCopies(l: Lane, count: number) {
-    if (count === l.copies) return;
-    l.copies = count;
-    l.track.querySelectorAll('[data-clone]').forEach((c) => c.remove());
-    for (let n = 0; n < count; n++)
-      for (const li of l.items) {
-        const copy = l.copy(li);
-        copy.dataset.clone = '';
-        copy.setAttribute('aria-hidden', 'true');
-        copy
-          .querySelectorAll('[id]')
-          .forEach((node) => node.removeAttribute('id'));
-        l.track.append(copy);
-      }
-    if (!count) {
-      l.placed = false;
-      l.track.scrollLeft = 0;
-      l.position = l.written = 0;
+  function move(forward: boolean) {
+    const prior = turns;
+    turns = [];
+    shift(tools, forward);
+    shift(badges, !forward);
+    for (const turn of prior) {
+      turn.onfinish = null;
+      turn.cancel();
+    }
+    if (turns.length) {
+      travel.textContent = 'Pause';
+      turns[0]!.onfinish = stop;
     }
   }
-  function tick(time: number) {
-    if (last) {
-      const step = (SPEED * Math.min(time - last, 80)) / 1000;
-      for (const l of lanes) {
-        const loop = l.running ? period(l) : 0;
-        if (loop <= 0) continue;
-        // Fractional travel avoids rounding a half-pixel frame up to a whole pixel.
-        l.position += l.dir * step;
-        if (l.dir > 0) l.position %= loop;
-        else if (l.position <= 0) l.position = (l.position % loop) + loop;
-        l.track.scrollLeft = l.position;
-        l.written = l.track.scrollLeft;
-      }
-    }
-    last = time;
-    frame = requestAnimationFrame(tick);
-  }
-  function sync() {
-    cancelAnimationFrame(frame);
-    last = 0;
-    const action = paused ? 'Resume animation' : 'Pause animation';
-    control.setAttribute('aria-label', action);
-    control.toggleAttribute('data-paused', paused);
-    section.toggleAttribute('data-paused', paused);
-    tip.textContent = action;
-    const frozen = document.documentElement.classList.contains('modal-open');
-    for (const l of lanes) {
-      setCopies(l, motion.matches ? l.wanted() : 0);
-      if (l.copies && l.dir < 0 && !l.placed) {
-        l.placed = true;
-        // Start at the end of the first set so the row can travel right.
-        l.position = period(l);
-        l.track.scrollLeft = l.position;
-        l.written = l.track.scrollLeft;
-      }
-      l.running =
-        !!l.copies &&
-        !paused &&
-        !frozen &&
-        !l.touching &&
-        l.visible &&
-        !document.hidden &&
-        !l.held();
-    }
-    pause.hidden = !motion.matches;
-    if (lanes.some((l) => l.running)) frame = requestAnimationFrame(tick);
-  }
-  control.onclick = () => {
-    paused = !paused;
-    try {
-      localStorage.setItem('pauseStrip', String(paused));
-    } catch {
-      /* In-memory pause still works. */
-    }
-    sync();
-    // A tap has no hover, so confirm the new state briefly.
-    pause.toggleAttribute('data-tip', true);
-    delete pause.dataset.dismissed;
-    clearTimeout(tipTimer);
-    tipTimer = window.setTimeout(() => pause.removeAttribute('data-tip'), 1600);
+  travel.onclick = () => {
+    if (!turns.length) return move(true);
+    const pause = turns[0]!.playState === 'running';
+    for (const turn of turns) pause ? turn.pause() : turn.play();
+    travel.textContent = pause ? 'Resume' : 'Pause';
   };
-  for (const event of ['pointerleave', 'focusout'])
-    pause.addEventListener(event, () => {
-      delete pause.dataset.dismissed;
-      pause.removeAttribute('data-tip');
-    });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') pause.dataset.dismissed = '';
+  document.querySelector<HTMLButtonElement>('#reverse')!.onclick = () =>
+    move(false);
+  document.querySelector<HTMLButtonElement>('#advance')!.onclick = () =>
+    move(true);
+  marks.forEach((mark, i) => {
+    mark.onfocus = () => {
+      stop();
+      show(i);
+    };
+    mark.onpointerenter = (e) => {
+      if (e.pointerType === 'mouse') show(i);
+    };
+    mark.onclick = () => {
+      pinned = i;
+      show(i);
+    };
   });
-  for (const l of lanes) {
-    l.track.addEventListener('scroll', () => {
-      if (l.track.scrollLeft === l.written) return;
-      l.written = l.position = l.track.scrollLeft;
-      // A scroll the dialog or focus caused is not a swipe.
-      if (
-        motion.matches &&
-        l.copies &&
-        !l.track.matches(':focus-within') &&
-        !document.documentElement.classList.contains('modal-open')
-      )
-        paused = true;
-      sync();
-    });
-    l.track.addEventListener(
-      'touchstart',
-      () => {
-        l.touching = true;
-        sync();
-      },
-      { passive: true },
-    );
-    for (const end of ['touchend', 'touchcancel'])
-      l.track.addEventListener(end, () => {
-        l.touching = false;
-        sync();
-      });
-    l.track.addEventListener('pointerenter', (e) => {
-      l.hovering = e.pointerType !== 'touch';
-      sync();
-    });
-    l.track.addEventListener('pointerleave', () => {
-      l.hovering = false;
-      sync();
-    });
-    for (const event of ['focusin', 'focusout'])
-      l.track.addEventListener(event, sync);
-    new IntersectionObserver(([entry]) => {
-      l.visible = entry!.isIntersecting;
-      sync();
-    }).observe(l.track);
-    new ResizeObserver(sync).observe(l.track);
-  }
-  new MutationObserver(sync).observe(technologies.track, {
-    subtree: true,
-    attributes: true,
-    attributeFilter: ['aria-pressed'],
-  });
-  document.addEventListener('visibilitychange', sync);
-  document.addEventListener('badges:modal', sync);
-  motion.addEventListener('change', sync);
+  tools.onpointerleave = () => show(pinned);
+  tools.addEventListener('focusout', () => show(pinned));
+  tools.onkeydown = (e) => {
+    if (e.key === 'Escape') show(pinned);
+  };
+  motion.addEventListener('change', stop);
+  document.addEventListener('badges:modal', stop);
+  new IntersectionObserver(([entry]) => {
+    if (!entry?.isIntersecting) stop();
+  }).observe(document.querySelector('#built')!);
 </script>
+<style is:global>
+  #built {
+    padding-block: clamp(2rem, 4vw, 4rem) clamp(3rem, 7vw, 7rem);
+  }
+  #travel {
+    font:
+      0.875rem 'Courier New',
+      monospace;
+  }
+  .rail {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    align-items: stretch;
+    padding: 10px 3px;
+  }
+  .rail li {
+    flex: 1 0 4rem;
+    min-width: 0;
+  }
+  .rail button {
+    width: 100%;
+    padding: 10px;
+    border-radius: 14px;
+    outline-offset: -3px;
+  }
+  .rail button:is(:hover, [aria-pressed='true']) {
+    background: var(--wash);
+  }
+  .rail [aria-pressed='true'] {
+    outline: 1px solid;
+  }
+  .rail svg {
+    width: 33px;
+    height: 33px;
+  }
+  .dark .rail svg {
+    background: #fff;
+    border-radius: 7px;
+    padding: 3px;
+  }
+  .rail :is(svg, img) {
+    transition: transform var(--turn) var(--ease);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rail button:is(:hover, :focus-visible) :is(img, svg) {
+      transform: translateY(-3px);
+    }
+  }
+  .readout {
+    display: flex;
+    gap: 0.25rem 0.85rem;
+    align-items: center;
+    flex-wrap: wrap;
+    border-block: 1px solid var(--rule);
+    min-height: 5rem;
+    padding-block: 0.5rem;
+  }
+  .readout:before {
+    content: '>';
+    font: 1.4rem monospace;
+  }
+  .readout strong {
+    font: 500 1.4rem var(--display);
+  }
+  .readout p {
+    flex: 1 1 18rem;
+    font-size: 0.9375rem;
+  }
+  .js .readout:not([data-on]),
+  html:not(.js) #technologies {
+    display: none;
+  }
+</style>

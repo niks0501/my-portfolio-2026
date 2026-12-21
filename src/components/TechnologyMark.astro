@@ -1,5 +1,5 @@
 ---
-import { technologyLogo, type Technology } from '../lib/technologies';
+import type { Technology } from '../lib/technologies';
 interface Props {
   technology: Technology;
   label: string;
@@ -7,7 +7,7 @@ interface Props {
   group: string;
 }
 const { technology, label, example, group } = Astro.props;
-const { colors } = technologyLogo(technology);
+
 const id = `${group}-${technology.replaceAll(' ', '-')}`;
 ---
 
@@ -19,16 +19,18 @@ const id = `${group}-${technology.replaceAll(' ', '-')}`;
   aria-describedby={id}
   aria-pressed="false"
 >
-  <svg
-    aria-hidden="true"
-    style={colors && `--day:${colors.paper};--night:${colors.ink}`}
+  <svg aria-hidden="true"
     ><use href={`#logo-${technology.replaceAll(' ', '-')}`}></use></svg
   >
-  {group === 'built' && label}
+  {label}
 </button><span id={id} role="tooltip" hidden
   ><strong>{label}</strong> · {example}</span
 >
+<noscript><span>{example}</span></noscript>
 <style>
+  :global(html:not(.js)) .mark {
+    color: inherit;
+  }
   .mark {
     background: transparent;
     color: inherit;
@@ -37,11 +39,11 @@ const id = `${group}-${technology.replaceAll(' ', '-')}`;
     min-width: 44px;
     flex: none;
   }
-  :global(.dark) svg {
-    color: var(--night, inherit);
-  }
+
   svg {
-    color: var(--day, inherit);
+    background: white;
+    border-radius: 4px;
+    padding: 2px;
     width: 23px;
     height: 23px;
   }
@@ -149,8 +151,5 @@ const id = `${group}-${technology.replaceAll(' ', '-')}`;
   });
   window.addEventListener('resize', () => {
     if (active) position(active);
-  });
-  document.querySelector('.track')?.addEventListener('scroll', () => {
-    if (active?.closest('.track')) position(active);
   });
 </script>

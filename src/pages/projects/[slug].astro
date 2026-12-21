@@ -1,7 +1,7 @@
 ---
 export const prerender = true;
-import GalleryIndex from '../../components/GalleryIndex.astro';
-import ProjectMark from '../../components/ProjectMark.astro';
+import Gallery from '../../components/Gallery.astro';
+
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getProjects } from '../../lib/projects';
 import { getJsonLdProject } from '../../lib/seo';
@@ -57,7 +57,9 @@ const {
           )
         }
       </nav>
-      <h1 class="headline"><ProjectMark slug={project.slug} />{title}</h1>
+      <p class="micro">/projects/{project.slug}</p><h1 class="headline">
+        {title}
+      </h1>
       <p class="micro meta">
         {year && `${year} · `}{role}
       </p>
@@ -78,16 +80,16 @@ const {
           </p>
         )
       }
-      <details class="details">
+      <Gallery {gallery} {title} /><details class="details">
         <summary>Implementation and validation</summary>
         <ul>
           {details.map((item) => <li>{item}</li>)}
         </ul>
       </details>
       <p class="micro stack">{stack.join(' · ')}</p>
-      <GalleryIndex {gallery} {title} />
+
       <div class="actions">
-        <a href={githubUrl}>Source on GitHub</a>{
+        <a class="solid" href={githubUrl}>Source on GitHub</a>{
           project.relatedUrl && (
             <a href={project.relatedUrl}>{project.relatedLabel}</a>
           )
@@ -120,9 +122,6 @@ const {
     margin: clamp(1.5rem, 4vw, 3rem) 0 0.75rem;
     font-size: min(9.7vw, 5.8rem);
   }
-  h1 :global(.project-mark) {
-    height: 0.5em;
-  }
   .story {
     border-top: 1px solid;
     margin: clamp(1.25rem, 3vw, 2rem) 0 1rem;
@@ -148,12 +147,21 @@ const {
   .process li {
     counter-increment: step;
   }
-  .process li + li::before {
-    content: '/';
-    margin-inline: 0.9rem;
+  .process li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-right: 1.25rem;
   }
-  .process li::after {
-    content: '';
+  .process li:before {
+    content: counter(step);
+    border: 1px solid var(--rule);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.8rem;
+    height: 1.8rem;
   }
   .limits {
     max-width: 68ch;

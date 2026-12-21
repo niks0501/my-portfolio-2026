@@ -1,0 +1,22 @@
+---
+import { engraving, lineCount } from '../lib/engraving';
+const { open = true } = Astro.props;
+---
+
+<svg
+  class="engraving"
+  viewBox="0 0 1000 1000"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  aria-hidden="true"
+  ><path data-open={String(open)} d={engraving(lineCount, open)}></path></svg
+>
+<style>
+  .engraving {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    display: block;
+  }
+</style>

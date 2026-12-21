@@ -1,0 +1,232 @@
+---
+import Flutes from './Flutes.astro';
+import type { Project } from '../types/project';
+interface Props {
+  items: {
+    label: string;
+    note?: string;
+    project?: Project;
+    example?: string;
+  }[];
+  fan?: boolean;
+  skills?: boolean;
+}
+const { items, fan, skills } = Astro.props;
+const supported = items.filter((item) => item.project);
+---
+
+<work-examples class:list={{ skills, fan }}>
+  <div class="options">
+    {
+      items.map(({ label, note, project }) =>
+        project ? (
+          <button
+            class="enhanced"
+            aria-pressed={
+              project === supported[0]?.project && label === supported[0]?.label
+            }
+          >
+            <span>
+              {label}
+              {note && <small>{note}</small>}
+            </span>
+          </button>
+        ) : (
+          <span>{label}</span>
+        ),
+      )
+    }
+  </div>
+  <div aria-live="polite">
+    {
+      fan && (
+        <div class="deck enhanced">
+          {supported.map(({ project }, i) => (
+            <img
+              class="screen"
+              style={'--z:' + i}
+              src={project!.gallery[0].src}
+              alt=""
+              loading="lazy"
+              width="800"
+              height="450"
+            />
+          ))}
+        </div>
+      )
+    }
+    {
+      supported.map(({ label, note, project, example }, i) => (
+        <div class="result" data-on={i === 0 ? '' : undefined}>
+          <noscript>
+            <strong>{label}</strong> {note}
+          </noscript>
+          {!fan && (
+            <div class="sample">
+              <Flutes phase={i} />
+              <img
+                class="screen"
+                src={project!.gallery[0].src}
+                alt={project!.gallery[0].caption}
+                width="800"
+                height="450"
+                loading="lazy"
+              />
+            </div>
+          )}
+          <p>{example}</p>
+          <a href={'/projects/' + project!.slug + '/'}>{project!.title} →</a>
+        </div>
+      ))
+    }
+    {!supported.length && <p>Listed in my skills, without a linked project.</p>}
+  </div></work-examples
+>
+<script>
+  import { motion } from '../lib/motion';
+  class WorkExamples extends HTMLElement {
+    connectedCallback() {
+      const buttons = this.querySelectorAll('button'),
+        results = this.querySelectorAll<HTMLElement>('.result'),
+        deck = this.querySelectorAll<HTMLElement>('.deck img');
+      buttons.forEach(
+        (button, index) =>
+          (button.onclick = () => {
+            buttons.forEach((choice, i) => {
+              choice.setAttribute('aria-pressed', String(index === i));
+              results[i]!.toggleAttribute('data-on', index === i);
+              deck[i]?.style.setProperty(
+                '--z',
+                String((i - index + buttons.length) % buttons.length),
+              );
+            });
+            if (motion.matches)
+              results[index]!.animate(
+                [
+                  { opacity: 0.3, transform: 'translateY(8px)' },
+                  { opacity: 1, transform: 'none' },
+                ],
+                { duration: 420, easing: 'cubic-bezier(.2,.73,.19,1)' },
+              );
+          }),
+      );
+    }
+  }
+  customElements.define('work-examples', WorkExamples);
+</script>
+<style>
+  work-examples {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 5vw;
+    margin-block: 2rem;
+  }
+  work-examples > * {
+    min-width: 0;
+  }
+  .options {
+    display: grid;
+  }
+  .options button,
+  .options > span {
+    display: flex;
+    justify-content: space-between;
+    text-align: left;
+    font: 500 clamp(1.3rem, 2.55vw, 2rem)/1.1 var(--display);
+    letter-spacing: -0.03em;
+    text-decoration: none;
+    gap: 0.75rem;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--rule);
+  }
+  .options button:hover {
+    text-decoration: underline;
+  }
+  .options [aria-pressed='true'] {
+    font-style: italic;
+  }
+  .options [aria-pressed='true']:after {
+    content: '→';
+    font-family: Arial, sans-serif;
+  }
+  .fan button {
+    font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+  }
+  small {
+    display: block;
+    font:
+      normal 0.875rem/1.4 Arial,
+      sans-serif;
+    letter-spacing: normal;
+    margin-top: 0.3rem;
+  }
+  .skills .options {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.9rem;
+  }
+  .skills .options > * {
+    border: 0;
+    padding: 0;
+    gap: 0.25rem;
+  }
+  .skills button:after {
+    content: '+';
+    font: 1rem Arial;
+    align-self: start;
+    margin-top: 0.4rem;
+  }
+  .skills [aria-pressed='true'] {
+    text-decoration: underline;
+  }
+  .skills [aria-pressed='true']:after {
+    content: '−';
+  }
+  .deck {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1.38;
+  }
+  .deck img {
+    width: 82%;
+    position: absolute;
+    background: white;
+    padding: 3px;
+    border-radius: 6px;
+    transition: transform var(--turn) var(--ease);
+    transform: translateY(calc(-10% * var(--z))) rotate(calc(-6deg * var(--z)))
+      scale(calc(1 - 0.045 * var(--z)));
+    z-index: calc(4 - var(--z));
+  }
+  .fan .result {
+    text-align: center;
+  }
+  .sample {
+    isolation: isolate;
+    position: relative;
+    padding: 3% 10%;
+    margin-bottom: 1rem;
+  }
+  .sample img {
+    border-radius: 6px;
+    box-shadow: 0 8px 16px #0002;
+  }
+  .result a {
+    font-size: 1rem;
+  }
+  :global(.js) .result:not([data-on]) {
+    display: none;
+  }
+  @media (max-width: 42rem) {
+    work-examples {
+      grid-template-columns: 100%;
+      gap: 1.5rem;
+    }
+    .deck {
+      margin-top: 1rem;
+    }
+  }
+</style>

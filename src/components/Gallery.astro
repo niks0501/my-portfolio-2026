@@ -1,25 +1,52 @@
 ---
 import type { Gallery } from '../types/project';
+import Flutes from './Flutes.astro';
 interface Props {
+  behind?: string[];
+  phase?: number;
   gallery: Gallery;
   title: string;
-  compact?: boolean;
 }
-const { gallery, title, compact = false } = Astro.props;
+const { gallery, title, behind = [], phase = 0 } = Astro.props;
+const compact = behind.length > 0;
 ---
 
-<div class="gallery">
-  <div class="mount">
-    <img
-      class="screen"
-      src={gallery[0].src}
-      alt={gallery[0].caption}
-      width="800"
-      height="450"
-      loading={compact ? 'lazy' : 'eager'}
-      draggable="false"
-    />
-  </div>
+<div class:list={['gallery', { compact }]}>
+  <div class="projection">
+    <Flutes {phase} />{
+      behind.map((src) => (
+        <img
+          class="rear"
+          {src}
+          alt=""
+          loading="lazy"
+          width="800"
+          height="450"
+        />
+      ))
+    }
+    <a
+      class="mount"
+      href={gallery[0].src}
+      target="_blank"
+      rel="noopener"
+      aria-label={'Magnify ' + title + ' screen in new tab'}
+    >
+      <img
+        class="screen"
+        src={gallery[0].src}
+        alt={gallery[0].caption}
+        width="800"
+        height="450"
+        loading={compact ? 'lazy' : 'eager'}
+        draggable="false"
+      />
+    </a>
+  </div><noscript
+    ><div class="row">
+      {gallery.map((shot) => <a href={shot.src}>{shot.shortLabel}</a>)}
+    </div></noscript
+  >
   <div class="shots enhanced" role="group" aria-label={`${title} screenshots`}>
     {
       gallery.map(({ shortLabel, src, caption }, i) => (
@@ -77,7 +104,7 @@ const { gallery, title, compact = false } = Astro.props;
 <script>
   import { motion } from '../lib/motion';
   for (const gallery of document.querySelectorAll('.gallery')) {
-    const image = gallery.querySelector('img')!;
+    const image = gallery.querySelector<HTMLImageElement>('.screen')!;
     const buttons = Array.from(
       gallery.querySelectorAll<HTMLButtonElement>('.shots button'),
     );
@@ -100,6 +127,7 @@ const { gallery, title, compact = false } = Astro.props;
         (p, i) => (p.style.visibility = i === index ? '' : 'hidden'),
       );
       image.src = shot.dataset.src!;
+      gallery.querySelector<HTMLAnchorElement>('.mount')!.href = image.src;
       const full = gallery.querySelector<HTMLAnchorElement>('.full');
       if (full) full.href = shot.dataset.src!;
       image.alt = shot.dataset.caption!;
@@ -122,17 +150,63 @@ const { gallery, title, compact = false } = Astro.props;
   }
 </script>
 <style>
+  .projection {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    perspective: 950px;
+    background: var(--wash);
+    border: 1px solid var(--rule);
+    padding: 2vw;
+  }
+  .mount,
+  .rear {
+    grid-area: 1/1;
+    width: 100%;
+    display: block;
+    padding: 5px;
+    background: #f6f6f6;
+    border: 1px solid #888;
+    border-radius: 10px;
+    cursor: zoom-in;
+  }
+  .compact .projection {
+    border: 0;
+    background: none;
+    padding: 0;
+    aspect-ratio: 1.62;
+    justify-items: end;
+  }
+  .compact .mount,
+  .rear {
+    width: 85%;
+    transition: transform var(--turn) var(--ease);
+  }
+  .rear {
+    object-fit: contain;
+    aspect-ratio: 16/9;
+    pointer-events: none;
+    transform: translate3d(-15%, 0, -80px) rotateY(24deg);
+    z-index: 2;
+  }
+  .rear:nth-of-type(2) {
+    transform: translate3d(-32%, 0, -174px) rotateY(42deg);
+    z-index: 1;
+  }
   .mount {
-    margin-inline: calc(0.5rem - var(--gutter));
-    padding: clamp(5px, 1.25vw, 12px);
-    border: 1px solid color-mix(in srgb, var(--ink) 25%, var(--paper));
-    border-radius: 12px;
-    background: var(--paper);
-    box-shadow:
-      0 2px 3px #00000008,
-      0 9px 22px #00000009;
-    touch-action: pan-y pinch-zoom;
-    user-select: none;
+    z-index: 3;
+  }
+  .compact .mount:focus-visible {
+    outline-offset: 0;
+  }
+  .compact .screen {
+    background: #f6f6f6;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(article[inert]) .compact :is(.mount, .rear) {
+      transform: translate3d(-25%, 0, -170px) rotateY(38deg);
+    }
   }
   .screen {
     background: color-mix(in srgb, var(--mat) 46%, var(--paper));
@@ -147,17 +221,18 @@ const { gallery, title, compact = false } = Astro.props;
   }
   .shots button {
     font:
-      clamp(12px, 2.3vw, 14px) 'Courier New',
+      clamp(13px, 2.3vw, 14px) Arial,
       monospace;
     text-decoration: none;
-    border-bottom: 2px solid transparent;
+    border-radius: 2rem;
   }
   .shots button:hover {
-    border-color: var(--rule);
+    text-decoration: underline;
   }
   .shots [aria-pressed='true'] {
     font-weight: bold;
-    border-color: currentColor;
+    background: var(--ink);
+    color: var(--paper);
   }
   .captions {
     display: grid;

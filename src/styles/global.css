@@ -39,6 +39,9 @@
   --ink: #181818;
   --rule: #aaa;
   --mat: #e8e8e8;
+  --wash: #f4f4f4;
+  --turn: 420ms;
+  scroll-padding-top: 5rem;
   overflow-y: scroll;
   background: var(--paper);
   color: var(--ink);
@@ -48,10 +51,11 @@
   --ink: #f8f8f8;
   --rule: #777;
   --mat: #303030;
+  --wash: #272727;
   color-scheme: dark;
 }
 body {
-  --gutter: clamp(1rem, 2.5vw, 3rem);
+  --gutter: max(1rem, 5.5vw, (100vw - 90rem)/2);
   padding-inline: var(--gutter);
   font:
     normal clamp(1rem, 2.2vw, 1.0625rem)/1.53 Arial,
@@ -74,18 +78,21 @@ button {
 }
 a:is([href^='mailto:'], [href^='https:'])::after {
   content: '';
-  width: 0.63em;
-  height: 0.63em;
-  margin-left: 0.42em;
-  background:
-    linear-gradient(currentColor, currentColor) top/100% 1px no-repeat,
-    linear-gradient(currentColor, currentColor) right/1px 100% no-repeat,
-    linear-gradient(
-      -45deg,
-      transparent 44%,
-      currentColor 45% 55%,
-      transparent 56%
-    );
+  width: 0.7em;
+  height: 0.7em;
+  background: currentColor;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    86% 100%,
+    86% 24%,
+    10% 100%,
+    0 90%,
+    76% 14%,
+    0 14%
+  );
+  margin-left: 0.35em;
 }
 a:hover,
 button:hover {
@@ -115,7 +122,7 @@ summary::-webkit-details-marker {
   padding: 0.5rem 1rem;
   background: var(--ink);
   color: var(--paper);
-  z-index: 1;
+  z-index: 12;
   transform: translateY(-120%);
 }
 .skip-link:focus {
@@ -137,6 +144,7 @@ summary::-webkit-details-marker {
 }
 .solid {
   background: var(--ink);
+  border-radius: 3rem;
   color: var(--paper);
   padding: 0.75rem 1.1rem;
   text-decoration: none;
@@ -154,24 +162,63 @@ summary::-webkit-details-marker {
   letter-spacing: 0.045em;
 }
 .label {
-  font-weight: bold;
-  letter-spacing: 0.12em;
-  gap: 1rem;
-  margin-bottom: clamp(1.6rem, 4vw, 2.6rem);
+  display: block;
+  font: 500 clamp(2.05rem, 5.5vw, 4.2rem)/1.08 var(--display);
+  letter-spacing: -0.042em;
+  text-transform: none;
+  margin-bottom: clamp(1.4rem, 3.8vw, 3rem);
 }
 .label span {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex: 1;
-}
-.label span::after {
-  content: '';
-  flex: 1;
-  border-top: 1px solid;
+  display: block;
+  font:
+    normal 0.78rem/1.6 'Courier New',
+    monospace;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  margin-bottom: 0.8rem;
 }
 .chapter {
-  padding-top: clamp(3.25rem, 7vw, 5.5rem);
+  padding-block: clamp(3.125rem, 7vw, 6.875rem);
+}
+.noct {
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  --paper: #181818;
+  --ink: #fff;
+  --rule: #888;
+  --wash: #292929;
+  color: var(--ink);
+  background: var(--paper);
+}
+.dark .noct {
+  --paper: #111;
+  border-block: 1px solid var(--rule);
+}
+.round {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  font-size: 1.3rem;
+  text-decoration: none;
+}
+.round:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+::selection {
+  color: var(--paper);
+  background: var(--ink);
+}
+@media (max-width: 47rem) {
+  :root {
+    scroll-padding-top: 6.8rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --turn: 0ms;
+  }
 }
 .display,
 .question {
@@ -208,29 +255,11 @@ html:not(.js) .enhanced {
   .actions button {
     font-size: 0.875rem;
   }
-  .label {
-    font-size: 0.75rem;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   :root {
-    --ease: cubic-bezier(0.22, 0.75, 0.2, 1);
-  }
-  a:not(.skip-link, .brand) {
-    position: relative;
-  }
-  a:not(.skip-link, .brand)::before {
-    content: '';
-    position: absolute;
-    inset: auto 0 5px;
-    border-bottom: 1px solid;
-    transform-origin: left;
-    transform: scaleX(0);
-    transition: transform 120ms var(--ease);
-  }
-  a:is(:hover, :focus-visible):not(.skip-link, .brand)::before {
-    transform: scaleX(1);
+    --ease: cubic-bezier(0.2, 0.73, 0.19, 1);
   }
   details[open] > .animating {
     animation: disclose 160ms var(--ease);
@@ -252,34 +281,4 @@ html:not(.js) .enhanced {
       opacity: 0;
     }
   }
-}
-
-/* Shared stroke language: three parallel lines, paper showing between them. */
-.stroke {
-  flex: none;
-  overflow: visible;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.stroke .s-ink {
-  stroke: currentColor;
-  stroke-width: 9;
-}
-.stroke .s-paper {
-  stroke: var(--paper);
-  stroke-width: 6;
-}
-.stroke .s-core {
-  stroke: currentColor;
-  stroke-width: 2;
-}
-.stroke .s-line {
-  stroke: currentColor;
-  stroke-width: 2.5;
-}
-.project-mark {
-  width: auto;
-  height: 1.05em;
-  aspect-ratio: 96 / 40;
 }
