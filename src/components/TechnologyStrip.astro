@@ -43,17 +43,16 @@ const names = Object.keys(technologies) as Technology[];
     ></svg
   >
   <div class="row">
-    <h2 class="display" id="built-title">Built with</h2><div
-      class="row enhanced"
+    <h2 class="display" id="built-title">Built with</h2><button
+      type="button"
+      id="loop-toggle"
+      class="enhanced loop-toggle"
+      aria-label="Pause both rows"
+      title="Pause both rows"
+      data-running
     >
-      <button id="travel">Move both rows</button><button
-        class="round"
-        aria-label="Reverse both rows"
-        id="reverse">←</button
-      ><button class="round" aria-label="Advance both rows" id="advance"
-        >→</button
-      >
-    </div>
+      <span class="disc" aria-hidden="true"><span></span><span></span></span>
+    </button>
   </div>
   <ul id="technologies" class="rail">
     {
@@ -95,80 +94,303 @@ const names = Object.keys(technologies) as Technology[];
 </section>
 <script>
   import { motion } from '../lib/motion';
-  const tools = document.querySelector<HTMLElement>('#technologies')!,
-    badges = document.querySelector<HTMLElement>('#badges')!,
-    travel = document.querySelector<HTMLButtonElement>('#travel')!;
-  const marks = [...tools.querySelectorAll('button')],
-    examples = document.querySelectorAll<HTMLElement>('[data-example]');
+
+  const SPEED_PX_PER_SEC = 26;
+  const RESUME_MS = 360;
+  const EDGE_SCALE_DROP = 0.09; // 1 -> 0.91 at the outer boundary
+  const EDGE_DROP_PX = 4;
+
+  const built = document.querySelector<HTMLElement>('#built')!;
+  const tools = document.querySelector<HTMLElement>('#technologies')!;
+  const badges = document.querySelector<HTMLElement>('#badges')!;
+  const toggle = document.querySelector<HTMLButtonElement>('#loop-toggle')!;
+  const badgeDialog =
+    document.querySelector<HTMLDialogElement>('#badge-dialog');
+  const marks = [...tools.querySelectorAll('button')];
+  const examples = document.querySelectorAll<HTMLElement>('[data-example]');
+
   let pinned = 0;
+  let manualRunning = true;
+  let inView = false;
+  let modalOpen = Boolean(badgeDialog?.open);
+  let tabHidden = document.hidden;
+  let frame = 0;
+  let prev = 0;
+
   function show(index: number) {
     marks.forEach((mark, i) => {
       mark.setAttribute('aria-pressed', String(i === index));
       examples[i]!.toggleAttribute('data-on', i === index);
     });
   }
-  let turns: Animation[] = [];
-  function stop() {
-    for (const turn of turns) turn.cancel();
-    turns = [];
-    travel.textContent = 'Move both rows';
+
+  interface Lane {
+    rail: HTMLElement;
+    items: HTMLElement[];
+    dir: -1 | 1;
+    minSlot: number;
+    pos: number;
+    w: number;
+    width: number;
+    hover: boolean;
+    touchHold: boolean;
+    focus: boolean;
+    ramp: number;
+    swiped: boolean;
+    dragStartX: number;
+    dragStartY: number;
+    dragStartPos: number;
+    pointerId: number | null;
   }
-  function shift(rail: HTMLElement, forward: boolean) {
-    const items = [...rail.children];
-    const left = items.map((item) => item.getBoundingClientRect().left);
-    // Measure the interrupted pose before removing its transforms.
-    for (const item of items)
-      for (const turn of item.getAnimations()) turn.cancel();
-    const wrap = forward ? items[0]! : items.at(-1)!;
-    if (forward) rail.append(wrap);
-    else rail.prepend(wrap);
+
+  const lanes: Lane[] = [
+    {
+      rail: tools,
+      items: [...tools.children] as HTMLElement[],
+      dir: -1,
+      minSlot: 68,
+      pos: 0,
+      w: 0,
+      width: 0,
+      hover: false,
+      touchHold: false,
+      focus: false,
+      ramp: 0,
+      swiped: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      dragStartPos: 0,
+      pointerId: null,
+    },
+    {
+      rail: badges,
+      items: [...badges.children] as HTMLElement[],
+      dir: 1,
+      minSlot: 116,
+      pos: 0,
+      w: 0,
+      width: 0,
+      hover: false,
+      touchHold: false,
+      focus: false,
+      ramp: 0,
+      swiped: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      dragStartPos: 0,
+      pointerId: null,
+    },
+  ];
+
+  function draw(lane: Lane) {
     if (!motion.matches) return;
-    const offsets = items.map(
-      (item, i) => left[i]! - item.getBoundingClientRect().left,
-    );
-    items.forEach((item, i) => {
-      turns.push(
-        item.animate(
-          item === wrap
-            ? [{ opacity: 0 }, { opacity: 1 }]
-            : [
-                { transform: 'translateX(' + offsets[i] + 'px)' },
-                { transform: 'none' },
-              ],
-          { duration: 420, easing: 'cubic-bezier(.2,.73,.19,1)' },
-        ),
-      );
+    const n = lane.items.length;
+    const width = lane.width;
+    if (!width || !lane.w) return;
+    lane.items.forEach((item, i) => {
+      const x = (((((i + lane.pos + 1) % n) + n) % n) - 1) * lane.w;
+      const center = x + lane.w / 2;
+      const dist = Math.min(center, width - center) / lane.w;
+      const t = Math.max(0, Math.min(1, dist + 0.5));
+      const visibility = t * t * (3 - 2 * t);
+      const edge = 1 - visibility;
+      item.style.opacity = String(visibility);
+      item.style.transform = `translate3d(${x}px, ${EDGE_DROP_PX * edge}px, 0) scale(${1 - EDGE_SCALE_DROP * edge})`;
+      // Prevent faded-out edge items from capturing clicks meant for visible items.
+      item.style.pointerEvents = visibility < 0.08 ? 'none' : '';
     });
   }
-  function move(forward: boolean) {
-    const prior = turns;
-    turns = [];
-    shift(tools, forward);
-    shift(badges, !forward);
-    for (const turn of prior) {
-      turn.onfinish = null;
-      turn.cancel();
+
+  function layoutLane(lane: Lane) {
+    if (!motion.matches) {
+      lane.rail.classList.remove('is-looping');
+      for (const item of lane.items) {
+        item.style.width = '';
+        item.style.opacity = '';
+        item.style.transform = '';
+        item.style.pointerEvents = '';
+      }
+      return;
     }
-    if (turns.length) {
-      travel.textContent = 'Pause';
-      turns[0]!.onfinish = stop;
+    lane.rail.classList.add('is-looping');
+    lane.width = lane.rail.clientWidth;
+    if (!lane.width) return;
+    const n = lane.items.length;
+    const visibleSlots = Math.max(
+      1,
+      Math.min(n - 1, Math.floor(lane.width / lane.minSlot)),
+    );
+    lane.w = lane.width / visibleSlots;
+    for (const item of lane.items) {
+      item.style.width = `${lane.w - 4}px`;
+    }
+    draw(lane);
+  }
+
+  function layoutAll() {
+    for (const lane of lanes) layoutLane(lane);
+  }
+
+  function shouldAnimate() {
+    return (
+      manualRunning && inView && !modalOpen && !tabHidden && motion.matches
+    );
+  }
+
+  function updateToggle() {
+    toggle.toggleAttribute('data-running', manualRunning);
+    toggle.setAttribute('aria-pressed', String(!manualRunning));
+    const label = manualRunning ? 'Pause both rows' : 'Play both rows';
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+  }
+
+  function stopLoop() {
+    if (frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    for (const lane of lanes) lane.ramp = 0;
+  }
+
+  function wake() {
+    if (!shouldAnimate()) {
+      stopLoop();
+      return;
+    }
+    if (!frame) {
+      prev = performance.now();
+      frame = requestAnimationFrame(tick);
     }
   }
-  travel.onclick = () => {
-    if (!turns.length) return move(true);
-    const pause = turns[0]!.playState === 'running';
-    for (const turn of turns) pause ? turn.pause() : turn.play();
-    travel.textContent = pause ? 'Resume' : 'Pause';
+
+  function tick(t: number) {
+    frame = 0;
+    if (!shouldAnimate()) {
+      for (const lane of lanes) lane.ramp = 0;
+      return;
+    }
+    const dt = Math.min(50, Math.max(0, t - prev));
+    prev = t;
+    for (const lane of lanes) {
+      if (lane.hover || lane.touchHold || lane.focus) {
+        lane.ramp = 0;
+        continue;
+      }
+      lane.ramp = Math.min(1, lane.ramp + dt / RESUME_MS);
+      const eased = lane.ramp * (2 - lane.ramp);
+      lane.pos += (lane.dir * dt * SPEED_PX_PER_SEC * eased) / 1000 / lane.w;
+      draw(lane);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function bringIntoView(lane: Lane, index: number) {
+    if (!motion.matches || !lane.w || !lane.width) return;
+    const item = lane.items[index];
+    if (!item) return;
+    const itemRect = item.getBoundingClientRect();
+    const railRect = lane.rail.getBoundingClientRect();
+    if (itemRect.left < railRect.left || itemRect.right > railRect.right) {
+      lane.pos = -index;
+      draw(lane);
+    }
+  }
+
+  toggle.onclick = () => {
+    manualRunning = !manualRunning;
+    updateToggle();
+    if (manualRunning) wake();
+    else stopLoop();
   };
-  document.querySelector<HTMLButtonElement>('#reverse')!.onclick = () =>
-    move(false);
-  document.querySelector<HTMLButtonElement>('#advance')!.onclick = () =>
-    move(true);
-  marks.forEach((mark, i) => {
-    mark.onfocus = () => {
-      stop();
-      show(i);
+
+  lanes.forEach((lane, laneIndex) => {
+    lane.rail.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') {
+        lane.hover = true;
+        lane.ramp = 0;
+      }
+    });
+    lane.rail.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') {
+        lane.hover = false;
+        if (laneIndex === 0 && !lane.focus) show(pinned);
+        wake();
+      }
+    });
+
+    // Hold on touch contact, allow horizontal swipe without accidental activation.
+    lane.rail.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      lane.touchHold = true;
+      lane.ramp = 0;
+      lane.swiped = false;
+      lane.dragStartX = e.clientX;
+      lane.dragStartY = e.clientY;
+      lane.dragStartPos = lane.pos;
+      lane.pointerId = e.pointerId;
+    });
+    lane.rail.addEventListener('pointermove', (e) => {
+      if (
+        e.pointerType === 'mouse' ||
+        lane.pointerId !== e.pointerId ||
+        !motion.matches ||
+        !lane.w
+      )
+        return;
+      const dx = e.clientX - lane.dragStartX;
+      const dy = e.clientY - lane.dragStartY;
+      if (Math.abs(dx) > 8 && Math.abs(dx) >= Math.abs(dy)) {
+        lane.swiped = true;
+        lane.pos = lane.dragStartPos + dx / lane.w;
+        draw(lane);
+      }
+    });
+    const endTouch = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' || lane.pointerId !== e.pointerId) return;
+      lane.touchHold = false;
+      lane.pointerId = null;
+      wake();
     };
+    lane.rail.addEventListener('pointerup', endTouch);
+    lane.rail.addEventListener('pointercancel', endTouch);
+
+    // Suppress click only after a horizontal touch swipe.
+    lane.rail.addEventListener(
+      'click',
+      (e) => {
+        if (lane.swiped) {
+          e.preventDefault();
+          e.stopPropagation();
+          lane.swiped = false;
+        }
+      },
+      true,
+    );
+
+    lane.rail.addEventListener('focusin', (e) => {
+      const target = e.target as HTMLElement;
+      const focused = target.matches(':focus-visible');
+      lane.focus = focused;
+      if (focused) {
+        lane.ramp = 0;
+        const item = target.closest('li');
+        const index = item ? lane.items.indexOf(item) : -1;
+        if (index >= 0) {
+          bringIntoView(lane, index);
+          if (laneIndex === 0) show(index);
+        }
+      }
+    });
+    lane.rail.addEventListener('focusout', (e) => {
+      if (lane.rail.contains(e.relatedTarget as Node | null)) return;
+      lane.focus = false;
+      if (laneIndex === 0) show(pinned);
+      wake();
+    });
+  });
+
+  marks.forEach((mark, i) => {
     mark.onpointerenter = (e) => {
       if (e.pointerType === 'mouse') show(i);
     };
@@ -177,25 +399,97 @@ const names = Object.keys(technologies) as Technology[];
       show(i);
     };
   });
-  tools.onpointerleave = () => show(pinned);
-  tools.addEventListener('focusout', () => show(pinned));
   tools.onkeydown = (e) => {
     if (e.key === 'Escape') show(pinned);
   };
-  motion.addEventListener('change', stop);
-  document.addEventListener('badges:modal', stop);
+
+  motion.addEventListener('change', () => {
+    layoutAll();
+    if (motion.matches) wake();
+    else stopLoop();
+  });
+
+  document.addEventListener('badges:modal', () => {
+    modalOpen = Boolean(badgeDialog?.open);
+    if (modalOpen) stopLoop();
+    else wake();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    tabHidden = document.hidden;
+    if (tabHidden) stopLoop();
+    else wake();
+  });
+
   new IntersectionObserver(([entry]) => {
-    if (!entry?.isIntersecting) stop();
-  }).observe(document.querySelector('#built')!);
+    inView = Boolean(entry?.isIntersecting);
+    if (inView) wake();
+    else stopLoop();
+  }).observe(built);
+
+  new ResizeObserver(layoutAll).observe(built);
+
+  updateToggle();
+  layoutAll();
 </script>
 <style is:global>
   #built {
     padding-block: clamp(2rem, 4vw, 4rem) clamp(3rem, 7vw, 7rem);
   }
-  #travel {
-    font:
-      0.875rem 'Courier New',
-      monospace;
+  #loop-toggle {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    text-decoration: none;
+  }
+  #loop-toggle:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -3px;
+  }
+  #loop-toggle .disc {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+  #loop-toggle .disc span {
+    display: block;
+    width: 4px;
+    height: 13px;
+    border-radius: 2px;
+    background: var(--paper);
+  }
+  #loop-toggle:not([data-running]) .disc span:first-child {
+    width: 0;
+    height: 0;
+    background: transparent;
+    border-radius: 0;
+    border: 7px solid transparent;
+    border-left: 11px solid var(--paper);
+    border-right: 0;
+    margin-left: 3px;
+  }
+  #loop-toggle:not([data-running]) .disc span + span {
+    display: none;
+  }
+  #loop-toggle:hover .disc {
+    background: color-mix(in srgb, var(--ink) 86%, var(--paper));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #loop-toggle {
+      display: none !important;
+    }
   }
   .rail {
     display: flex;
@@ -204,6 +498,41 @@ const names = Object.keys(technologies) as Technology[];
     scrollbar-width: thin;
     align-items: stretch;
     padding: 10px 3px;
+  }
+  .rail.is-looping {
+    position: relative;
+    overflow: clip;
+    touch-action: pan-y;
+    padding: 0;
+    height: 76px;
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 4%,
+      #000 96%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 4%,
+      #000 96%,
+      transparent
+    );
+  }
+  .rail.is-looping:focus-within {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  #badges.rail.is-looping {
+    height: 147px;
+  }
+  .rail.is-looping > li {
+    position: absolute;
+    left: 0;
+    top: 9px;
+    margin: 0;
+    will-change: transform, opacity;
   }
   .rail li {
     flex: 1 0 4rem;
@@ -214,6 +543,12 @@ const names = Object.keys(technologies) as Technology[];
     padding: 10px;
     border-radius: 14px;
     outline-offset: -3px;
+  }
+  .rail.is-looping button {
+    height: 56px;
+  }
+  #badges.rail.is-looping button.badge {
+    height: 128px;
   }
   .rail button:is(:hover, [aria-pressed='true']) {
     background: var(--wash);

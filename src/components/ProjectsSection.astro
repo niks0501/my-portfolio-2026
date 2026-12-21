@@ -238,6 +238,23 @@ const { projects } = Astro.props;
   #projects {
     padding-block: clamp(2rem, 5vw, 4rem);
   }
+  :global(:root:not(.dark)) #projects {
+    --paper: #fff;
+    --ink: #181818;
+    --rule: #aaa;
+    --wash: #f4f4f4;
+  }
+  :global(:root:not(.dark)) #projects .choices a {
+    border-top-color: #aaa;
+    color: #555;
+  }
+  :global(:root:not(.dark))
+    #projects
+    .choices
+    a:is([aria-current='true'], :hover) {
+    color: #181818;
+    border-color: #181818;
+  }
   .label {
     margin: 0;
   }

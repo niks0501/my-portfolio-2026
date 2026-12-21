@@ -104,7 +104,7 @@ This is the design authority for the [homepage](src/pages/index.astro), case stu
 
 - Newsreader headlines, typeset metadata and thin double rules.
 - Monochrome controls around full-color evidence.
-- One project at a time, with motion on demand.
+- One project at a time, with continuous looping tool and badge strips.
 
 ## Colors
 
@@ -124,7 +124,7 @@ Read each pair as a role, not a fixed brightness. Paper is the default. Ink adds
 
 Root text contrast is 17.76:1 on Paper and 16.88:1 on Ink. Preserve at least 4.5:1 for normal text and 3:1 for large text and meaningful control indicators. Decorative rules are not selection cues on their own.
 
-- **Selected work and Contact** use `.noct` in both themes: white text, `#181818` ground (`#111` in Ink), `#888` rule and `#292929` wash. The mat still inherits. Filled actions reverse the local pair.
+- **Contact** uses `.noct` in both themes: white text, `#181818` ground (`#111` in Ink), `#888` rule and `#292929` wash. **Selected work** keeps `.noct` geometry and Ink colors, but overrides its Paper colors to white (`#fff`) with `#181818` ink, `#aaa` rule, `#f4f4f4` wash and `#555` inactive thumbnail labels. The mat still inherits. Filled actions reverse the local pair.
 - **Document surfaces** stay light. The résumé sheet keeps `#111` on white, the certificate image sits on white and compact gallery mounts use `#f6f6f6`. Never invert their contents.
 - **Media** stays in original color, including the initial portrait, tools, transparent badges, redacted certificates, stack marks, thumbnails, all 21 project screens and role, skill and service examples. Only an explicit portrait switch shows a print.
 
@@ -193,7 +193,7 @@ The endpoints stay fixed because the modulation vanishes at 0 and 1. **Frame sou
 
 ### Tools and credentials
 
-[Built with](src/components/TechnologyStrip.astro) previews one of twelve tools on hover or focus. Press to pin its example and related link; leave or Escape restores the pin. Seven captioned badges move in the opposite direction. One press moves both rows one place. The shared control changes from Move both rows to Pause, Resume and back when finished. Arrows can reverse mid-turn. Stop on tool focus, dialog opening, motion preference change or leaving the viewport.
+[Built with](src/components/TechnologyStrip.astro) previews one of twelve tools on hover or focus. Press to pin its example and related link; leave or Escape restores the pin. Seven captioned badges travel continuously in the opposite direction: tools move left and badges move right at 26 px/s when in view. Each outer slot eases down 4 px, scales to 91% and fades to zero with smoothstep over a 4% edge mask while keeping the center sharp. One 30 px ink circle inside a 44 px target toggles between white rounded pause bars and a play triangle for both rows; manual pause persists over every temporary hold. Hover, touch contact or keyboard focus freezes only that row immediately and eases back over 360 ms on release. Opening the badge dialog, leaving the viewport or hiding the tab holds both rows without catch-up. Horizontal touch swipes shift the row without triggering a click or blocking vertical scroll. Under reduced motion the toggle hides and both rows use native scrolling with no autoplay, easing or lift.
 
 Open a centered native dialog with issuer, category, dates, summary, announced position, previous/next and a circular close. Keep Tab inside and restore the opener on dismissal. Match the four redacted WebPs by [credential key](src/lib/badges.ts), never list position. Keep program, subject, exact date and expiry wording, alt text and redaction note. One arrow moves one selector, including with reduced motion. Return to the corresponding badge. A failed image leaves the facts and an error message; never substitute the original PDF.
 
@@ -201,7 +201,7 @@ Open a centered native dialog with issuer, category, dates, summary, announced p
 
 [Selected work](src/components/ProjectsSection.astro) has **one carousel, always**. Start with Pig-Sikap unless following a deep link or returning from a case. Follow [project order](src/lib/projects.ts). Show year, role, title, question, stack examples, Read case and Source beside the screen.
 
-- Arrows and left/right keys wrap through seven projects. Swipe uses native horizontal snap. Seven linked thumbnails choose directly. Bold white text and a white top rule mark hover/current; announce the position and make inactive slides inert when enhanced.
+- Arrows and left/right keys wrap through seven projects. Swipe uses native horizontal snap. Seven linked thumbnails choose directly. Bold ink text and an ink top rule mark hover/current in Paper (white in Ink); announce the position and make inactive slides inert when enhanced.
 - Three named `aria-pressed` buttons choose screens within the current project. Invert the active button. Synchronize the caption, alt text, status and full-size link. Keep all 21 originals reachable. Without JavaScript the same snap rail has anchors and each slide has three labeled image links.
 - Each [case](src/pages/projects/%5Bslug%5D.astro) keeps its URL, question, decision, contribution, team credit, process, limits, captioned gallery, implementation disclosure, sources, next and back links. `iris-work` stores slug, per-project shots and section offset in history with session storage as fallback. Restore the Read case focus without scrolling it out of place. Never restore a view, expansion or page number.
 
@@ -221,7 +221,7 @@ Link résumé highlights to supporting sections and the capstone case. Keep Down
 
 ### Motion and fallbacks
 
-Use `--turn: 420ms` and `--ease: cubic-bezier(0.2, 0.73, 0.19, 1)` for frame, gallery planes and fan transforms. Portrait opacity uses the same duration with CSS default ease. Row and example Web Animations specify the same 420ms curve directly. Measure interrupted positions before canceling a row turn. Do not queue input or time native scrolling.
+Use `--turn: 420ms` and `--ease: cubic-bezier(0.2, 0.73, 0.19, 1)` for frame, gallery planes and fan transforms. Portrait opacity uses the same duration with CSS default ease. The tool and badge rows run on a 26 px/s `requestAnimationFrame` loop with a 360 ms quadratic ease-out ramp after temporary holds and a position-based smoothstep edge recession (91% scale, 4 px drop, 0% opacity). Clamp elapsed frame time so hidden tabs and dialogs never catch up. Do not queue input or time native scrolling.
 
 | Feedback                                     | Duration and easing                   |
 | -------------------------------------------- | ------------------------------------- |
