@@ -22,8 +22,9 @@ export const credentialKeys = {
 export type CredentialKey =
   (typeof credentialKeys)[keyof typeof credentialKeys];
 
-// Only what the award prints. No recipient line, code, signature, verification
-// link or live status, and no expiry date is calculated.
+// Facts about the award, plus its real printout in /images/certificates/. The
+// printout hides the verification code and the middle name; no expiry date is
+// calculated and no live status is claimed.
 export interface Certificate {
   key: CredentialKey;
   program: string;
@@ -31,7 +32,20 @@ export interface Certificate {
   label: 'Awarded' | 'Achieved';
   date: string;
   expiry?: string;
+  image: string;
+  width: 1650;
+  height: 1275;
+  alt: string;
+  redactionNote: string;
 }
+
+const redactionNote = 'Verification code and middle name covered.';
+const printout = (key: CredentialKey) => ({
+  image: `/images/certificates/${key}.webp`,
+  width: 1650 as const,
+  height: 1275 as const,
+  redactionNote,
+});
 
 export const certificates: readonly Certificate[] = [
   {
@@ -40,6 +54,8 @@ export const certificates: readonly Certificate[] = [
     subject: 'Office Excel® 2016',
     label: 'Achieved',
     date: '2023-12-07',
+    ...printout(credentialKeys.excel),
+    alt: "Microsoft Office Specialist certificate for Office Excel 2016, achieved 7 December 2023, with the Microsoft seal and the chief executive's signature. The recipient's middle name and the verification code are covered by dark bars.",
   },
   {
     key: credentialKeys.databases,
@@ -47,6 +63,8 @@ export const certificates: readonly Certificate[] = [
     subject: 'Databases',
     label: 'Awarded',
     date: '2025-05-14',
+    ...printout(credentialKeys.databases),
+    alt: "Information Technology Specialist certificate for Databases, awarded 14 May 2025, with the program seal and the managing director's signature. The recipient's middle name and the verification code are covered by dark bars.",
   },
   {
     key: credentialKeys.device,
@@ -55,6 +73,8 @@ export const certificates: readonly Certificate[] = [
     label: 'Awarded',
     date: '2025-12-15',
     expiry: 'Expires five years after issue',
+    ...printout(credentialKeys.device),
+    alt: "Information Technology Specialist certificate for Device Configuration and Management, awarded 15 December 2025, with the program seal, the managing director's signature and the note that it expires five years after issue. The recipient's middle name and the verification code are covered by dark bars.",
   },
   {
     key: credentialKeys.analytics,
@@ -63,6 +83,8 @@ export const certificates: readonly Certificate[] = [
     label: 'Awarded',
     date: '2026-05-25',
     expiry: 'Expires five years after issue',
+    ...printout(credentialKeys.analytics),
+    alt: "Information Technology Specialist certificate for Data Analytics, awarded 25 May 2026, with the program seal, the managing director's signature and the note that it expires five years after issue. The recipient's middle name and the verification code are covered by dark bars.",
   },
 ];
 
