@@ -499,7 +499,12 @@ import { EMAIL, SOCIAL_LINKS } from '../lib/constants';
     font-size: clamp(1.125rem, 2.65vw, 1.8rem);
     margin-top: 1rem;
   }
+  .ending :global(svg) {
+    width: min(100%, 42svh);
+    margin-inline: auto;
+  }
   #contact {
+    padding-top: clamp(1.75rem, 3.8svh, 3.25rem);
     padding-bottom: 0;
   }
   @media (max-width: 42rem) {
@@ -522,8 +527,8 @@ import { EMAIL, SOCIAL_LINKS } from '../lib/constants';
     font-size: 0.875rem;
   }
   [data-copy-status] {
-    padding-block: 0.65rem;
-    min-height: 4.5em;
+    padding-block: 0.35rem;
+    min-height: 2.2em;
     font-size: 0.875rem;
   }
   .poke-band {
@@ -705,7 +710,7 @@ import { EMAIL, SOCIAL_LINKS } from '../lib/constants';
   }
   footer {
     border-top: 3px double;
-    padding: 12px 0 2rem;
+    padding: 10px 0 1.25rem;
   }
   footer a {
     font: inherit;

@@ -163,10 +163,10 @@ summary::-webkit-details-marker {
 }
 .label {
   display: block;
-  font: 500 clamp(2.05rem, 5.5vw, 4.2rem)/1.08 var(--display);
+  font: 500 clamp(1.75rem, min(4vw, 5.2svh), 3.1rem)/1.08 var(--display);
   letter-spacing: -0.042em;
   text-transform: none;
-  margin-bottom: clamp(1.4rem, 3.8vw, 3rem);
+  margin-bottom: clamp(0.75rem, 2svh, 1.5rem);
 }
 .label span {
   display: block;
@@ -178,7 +178,7 @@ summary::-webkit-details-marker {
   margin-bottom: 0.8rem;
 }
 .chapter {
-  padding-block: clamp(3.125rem, 7vw, 6.875rem);
+  padding-block: clamp(1.75rem, 3.8svh, 3.25rem);
 }
 .noct {
   margin-inline: calc(-1 * var(--gutter));

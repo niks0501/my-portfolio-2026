@@ -120,7 +120,7 @@ const supported = items.filter((item) => item.project);
     grid-template-columns: 1fr 1fr;
     align-items: center;
     gap: 5vw;
-    margin-block: 2rem;
+    margin-block: 1rem;
   }
   work-examples > * {
     min-width: 0;
@@ -152,6 +152,7 @@ const supported = items.filter((item) => item.project);
   }
   .fan button {
     font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+    padding-block: 0.65rem;
   }
   small {
     display: block;
@@ -184,6 +185,11 @@ const supported = items.filter((item) => item.project);
   .skills [aria-pressed='true']:after {
     content: '−';
   }
+  .fan .deck {
+    max-height: clamp(14rem, 38svh, 22rem);
+    width: min(100%, calc(38svh * 1.38));
+    margin-inline: auto;
+  }
   .deck {
     position: relative;
     display: grid;
@@ -207,7 +213,9 @@ const supported = items.filter((item) => item.project);
   .sample {
     isolation: isolate;
     position: relative;
-    padding: 3% 10%;
+    max-width: min(100%, calc(42svh * 1.78));
+    padding: 2% 8%;
+    margin-inline: auto;
     margin-bottom: 1rem;
   }
   .sample img {
