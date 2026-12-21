@@ -281,4 +281,10 @@ html:not(.js) .enhanced {
       opacity: 0;
     }
   }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
 }

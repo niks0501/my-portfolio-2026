@@ -123,9 +123,13 @@ const compact = behind.length > 0;
       buttons.forEach((button, i) =>
         button.setAttribute('aria-pressed', String(i === index)),
       );
-      captions.forEach(
-        (p, i) => (p.style.visibility = i === index ? '' : 'hidden'),
-      );
+      captions.forEach((p, i) => {
+        p.style.visibility = i === index ? '' : 'hidden';
+        p.classList.toggle(
+          'animating',
+          i === index && animate && motion.matches,
+        );
+      });
       image.src = shot.dataset.src!;
       gallery.querySelector<HTMLAnchorElement>('.mount')!.href = image.src;
       const full = gallery.querySelector<HTMLAnchorElement>('.full');
@@ -219,6 +223,28 @@ const compact = behind.length > 0;
     max-width: 26rem;
     margin: 5px auto 12px;
   }
+  .gallery:not(.compact) .projection {
+    padding: clamp(0.45rem, 1vw, 0.85rem);
+  }
+  .gallery:not(.compact) .mount {
+    width: min(100%, 46rem);
+    padding: 4px;
+  }
+  .gallery:not(.compact) .shots {
+    max-width: 22rem;
+    margin: 4px auto 6px;
+  }
+  .gallery:not(.compact) .captions {
+    margin-block: 4px 6px;
+  }
+  .gallery:not(.compact) .row :is(a, button) {
+    font-size: 0.875rem;
+  }
+  @media (max-width: 37rem) {
+    .gallery:not(.compact) .row :is(a, button) {
+      font-size: 0.78rem;
+    }
+  }
   .shots button {
     font:
       clamp(13px, 2.3vw, 14px) Arial,
@@ -228,6 +254,22 @@ const compact = behind.length > 0;
   }
   .shots button:hover {
     text-decoration: underline;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .shots button {
+      transition:
+        background-color 160ms var(--ease),
+        color 160ms var(--ease);
+    }
+    .gallery:not(.compact) .captions p.animating {
+      animation: rise 180ms var(--ease);
+    }
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(3px);
+      }
+    }
   }
   .shots [aria-pressed='true'] {
     font-weight: bold;
