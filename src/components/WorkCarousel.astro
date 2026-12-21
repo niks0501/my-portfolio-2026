@@ -3,6 +3,7 @@ import type { Project } from '../types/project';
 import { projectTechnologies } from '../lib/technologies';
 import TechnologyMark from './TechnologyMark.astro';
 import GalleryIndex from './GalleryIndex.astro';
+import ProjectMark from './ProjectMark.astro';
 interface Props {
   projects: Project[];
 }
@@ -31,6 +32,7 @@ const { projects } = Astro.props;
                 {role}
               </p>
               <h3 class:list={['display', { long: title.length > 23 }]}>
+                <ProjectMark {slug} />
                 {title}
               </h3>
               <p class="question">{question}</p>
@@ -103,8 +105,14 @@ const { projects } = Astro.props;
     min-width: 0;
   }
   h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
     margin: 8px 0 4px;
     font-size: clamp(1.6rem, 5.2vw, 3rem);
+  }
+  h3 :global(.project-mark) {
+    height: 0.62em;
   }
   h3.long {
     font-size: clamp(1.4rem, 4vw, 2.35rem);

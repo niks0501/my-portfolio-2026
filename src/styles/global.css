@@ -253,3 +253,33 @@ html:not(.js) .enhanced {
     }
   }
 }
+
+/* Shared stroke language: three parallel lines, paper showing between them. */
+.stroke {
+  flex: none;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stroke .s-ink {
+  stroke: currentColor;
+  stroke-width: 9;
+}
+.stroke .s-paper {
+  stroke: var(--paper);
+  stroke-width: 6;
+}
+.stroke .s-core {
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.stroke .s-line {
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+.project-mark {
+  width: auto;
+  height: 1.05em;
+  aspect-ratio: 96 / 40;
+}

@@ -18,30 +18,28 @@ import { EMAIL } from '../lib/constants';
     </div>
   </div>
   <figure>
-    <div class="mount">
-      <div class="print">
-        <img
-          src="/images/print.webp"
-          width="504"
-          height="588"
-          fetchpriority="high"
-          alt="Black and white portrait of Nikko wearing glasses and a white shirt"
-        />
-        <img
-          class="photo"
-          src="/images/portrait.webp"
-          width="504"
-          height="588"
-          alt=""
-        />
-      </div>
+    <div class="print">
+      <img
+        src="/images/silver-print.webp"
+        width="1000"
+        height="826"
+        fetchpriority="high"
+        alt="Portrait of Nikko wearing glasses and a white shirt, set in silver folds"
+      />
+      <img
+        class="photo"
+        src="/images/silver-color.webp"
+        width="1000"
+        height="826"
+        alt=""
+      />
     </div>
     <figcaption class="row micro">
       <span>Fig. 01</span><button
         type="button"
         id="develop"
         aria-pressed="false"
-        class="enhanced">Develop +</button
+        class="enhanced">Develop portrait +</button
       >
     </figcaption>
   </figure>
@@ -51,14 +49,14 @@ import { EMAIL } from '../lib/constants';
   button.addEventListener('click', () => {
     const developed = button.getAttribute('aria-pressed') !== 'true';
     button.setAttribute('aria-pressed', String(developed));
-    button.textContent = developed ? 'Print −' : 'Develop +';
+    button.textContent = developed ? 'Print −' : 'Develop portrait +';
   });
 </script>
 <style>
   #hero {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 36%;
-    gap: 6%;
+    grid-template-columns: minmax(0, 1fr) 44%;
+    gap: 3%;
     align-items: center;
     padding: clamp(2rem, 6.6vw, 5rem) 0 clamp(2rem, 6vw, 4.5rem);
     border-bottom: 3px solid;
@@ -80,51 +78,30 @@ import { EMAIL } from '../lib/constants';
     max-width: 43ch;
     margin: clamp(1rem, 2.6vw, 2rem) 0 clamp(1rem, 2vw, 1.5rem);
   }
-  .mount {
-    border: 1px solid;
-    padding: 5px;
-    position: relative;
-  }
-  .mount::before,
-  .mount::after {
-    content: '+';
-    position: absolute;
-    font: 16px/1 monospace;
-  }
-  .mount::before {
-    left: -12px;
-    top: -12px;
-  }
-  .mount::after {
-    right: -12px;
-    bottom: -12px;
-  }
+  /* Both masters share one box so the crossfade never moves the page. */
   .print {
     position: relative;
-    aspect-ratio: 6/7;
-    overflow: hidden;
-    background: var(--mat);
+    aspect-ratio: 1000 / 826;
   }
   img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
   }
   .photo {
-    clip-path: inset(0 0 100% 0);
+    opacity: 0;
   }
   @media (prefers-reduced-motion: no-preference) {
     .photo {
-      transition: clip-path 0.46s ease;
+      transition: opacity 0.46s ease;
     }
   }
   figure:has([aria-pressed='true']) .photo {
-    clip-path: inset(0);
+    opacity: 1;
   }
   #develop {
-    min-width: 6rem;
+    min-width: 8.5rem;
     justify-content: flex-end;
     text-transform: none;
     letter-spacing: 0;
@@ -136,10 +113,6 @@ import { EMAIL } from '../lib/constants';
       flex-direction: column;
       align-items: stretch;
       gap: 2rem;
-    }
-    figure {
-      width: 72%;
-      align-self: center;
     }
     h1 {
       font-size: 28vw;

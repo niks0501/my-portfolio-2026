@@ -33,9 +33,13 @@ npm run ci
 
 ## Content
 
-Each Markdown file in `src/content/projects/` creates an index entry and a `/projects/{slug}/` page. Copy an existing entry and edit its frontmatter: `order` sets both the index and next-project sequence, and the first gallery image doubles as the preview. Include three screenshots, each with a `shortLabel` and a `caption`. Check them for personal details before publishing. The carousel opens first. Add compact marks in `src/lib/technologies.ts` or the stack appears as text. The index shows three projects per page, with the first preview open.
+Each Markdown file in `src/content/projects/` creates an index entry and a `/projects/{slug}/` page. Copy an existing entry and edit its frontmatter: `order` sets both the index and next-project sequence, and the first gallery image doubles as the preview. Include three screenshots, each with a `shortLabel` and a `caption`. Check them for personal details before publishing. The carousel opens first. Add compact marks in `src/lib/technologies.ts` or the stack appears as text. Each project slug has one stroke drawing in `src/lib/strokes.ts`, drawn by `ProjectMark.astro` beside the name; a slug without a drawing shows the name alone. The index shows three projects per page, with the first preview open.
 
 Check `src/lib/profile.ts` against `public/resume.pdf` when updating the profile. Keep the résumé extract selective, and separate additional tools and training from résumé entries. Match the homepage title and description in `src/lib/constants.ts` and `public/manifest.webmanifest`. Use a selectable, single-column PDF with labeled contact links and first-name-only text and properties. The full name appears only on the navigation home link; existing contact destinations and the domain still identify the owner.
+
+### Portrait
+
+`public/images/silver-print.webp` is the first print and `silver-color.webp` is the developed portrait. They are lossless 1000 × 826 images. Both keep the original 504 × 588 photo, background included, at x=248, y=119; only the surrounding silver folds are added, so keep them the same size and alignment. Both are transparent outside the folds.
 
 ### Project screen sources
 

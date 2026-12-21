@@ -27,9 +27,22 @@ const names = Object.keys(technologies) as Technology[];
   >
   <div class="row">
     <h2 id="built-title" class="question">Built with</h2>
-    <button class="enhanced" id="travel" aria-controls="technologies"
-      >Pause</button
-    >
+    <span class="pause enhanced">
+      <button
+        type="button"
+        id="travel"
+        aria-controls="technologies"
+        aria-label="Pause animation"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path class="bars" d="M5 3v10M11 3v10"></path>
+          <path class="play" d="M5 3l8 5-8 5z"></path>
+        </svg>
+      </button>
+      <span id="travel-tip" role="tooltip" aria-hidden="true"
+        >Pause animation</span
+      >
+    </span>
   </div>
   <div class="marks">
     <ul class="track" id="technologies">
@@ -51,13 +64,58 @@ const names = Object.keys(technologies) as Technology[];
 <style>
   #built {
     margin-top: 2rem;
-    padding-bottom: 4.8rem;
+    padding-bottom: 1.5rem;
+  }
+  .pause {
+    position: relative;
   }
   #travel {
-    min-width: 5rem;
+    width: 44px;
+    color: color-mix(in srgb, var(--ink) 55%, var(--paper));
+    text-decoration: none;
+  }
+  #travel:is(:hover, :focus-visible) {
+    color: var(--ink);
+  }
+  #travel svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .play {
+    display: none;
+    fill: currentColor;
+    stroke-linejoin: round;
+  }
+  #travel[data-paused] .bars {
+    display: none;
+  }
+  #travel[data-paused] .play {
+    display: inline;
+  }
+  #travel-tip {
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    top: 100%;
+    visibility: hidden;
+    white-space: nowrap;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 4px 10px;
+    font:
+      14px/1.35 Arial,
+      sans-serif;
+  }
+  .pause:is(:hover, :has(:focus-visible), [data-tip]):not([data-dismissed])
+    #travel-tip {
+    visibility: visible;
   }
   @media (prefers-reduced-motion: reduce) {
-    #travel {
+    .pause {
       display: none;
     }
     .track :global([role='tooltip']) {
@@ -116,6 +174,9 @@ const names = Object.keys(technologies) as Technology[];
   import { motion } from '../lib/motion';
   const track = document.querySelector<HTMLElement>('#technologies')!;
   const control = document.querySelector<HTMLButtonElement>('#travel')!;
+  const pause = control.closest<HTMLElement>('.pause')!;
+  const tip = document.querySelector<HTMLElement>('#travel-tip')!;
+  let tipTimer = 0;
   let paused = false;
   try {
     paused = localStorage.getItem('pauseStrip') === 'true';
@@ -178,10 +239,13 @@ const names = Object.keys(technologies) as Technology[];
   function sync() {
     cancelAnimationFrame(frame);
     last = 0;
-    control.textContent = paused ? 'Resume' : 'Pause';
+    const action = paused ? 'Resume animation' : 'Pause animation';
+    control.setAttribute('aria-label', action);
+    control.toggleAttribute('data-paused', paused);
+    tip.textContent = action;
     const moving = motion.matches && overflows();
     setClones(moving);
-    control.hidden = !overflows();
+    pause.hidden = !overflows();
     if (
       !paused &&
       !touching &&
@@ -201,7 +265,20 @@ const names = Object.keys(technologies) as Technology[];
       /* In-memory pause still works. */
     }
     sync();
+    // A tap has no hover, so confirm the new state briefly.
+    pause.toggleAttribute('data-tip', true);
+    delete pause.dataset.dismissed;
+    clearTimeout(tipTimer);
+    tipTimer = window.setTimeout(() => pause.removeAttribute('data-tip'), 1600);
   };
+  for (const event of ['pointerleave', 'focusout'])
+    pause.addEventListener(event, () => {
+      delete pause.dataset.dismissed;
+      pause.removeAttribute('data-tip');
+    });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') pause.dataset.dismissed = '';
+  });
   track.addEventListener('scroll', () => {
     if (track.scrollLeft === written) return;
     written = position = track.scrollLeft;

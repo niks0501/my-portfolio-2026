@@ -11,6 +11,39 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <main id="main" tabindex="-1" class="py-24">
     <p class="micro">404 / Page not found</p>
     <h1 class="headline my-6">A missing page.</h1>
-    <a href="/">← Back home</a>
+    <svg
+      class="stroke lost"
+      viewBox="0 0 200 40"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <g>
+        <path class="s-ink" d="M6 22H72C84 22 88 9 98 9"></path>
+        <path class="s-paper" d="M6 22H72C84 22 88 9 98 9"></path>
+        <path class="s-core" d="M6 22H72C84 22 88 9 98 9"></path>
+      </g>
+      <g>
+        <path class="s-ink" d="M126 31C136 31 140 19 150 19H194"></path>
+        <path class="s-paper" d="M126 31C136 31 140 19 150 19H194"></path>
+        <path class="s-core" d="M126 31C136 31 140 19 150 19H194"></path>
+      </g>
+    </svg>
+    <p class="lead">
+      This address has no page. The line stops where the page should be.
+    </p>
+    <div class="actions">
+      <a href="/" class="solid">← Back home</a>
+      <a href="/#projects">Selected work ↓</a>
+    </div>
   </main>
 </BaseLayout>
+<style>
+  .lost {
+    width: min(100%, 34rem);
+    height: auto;
+    margin-bottom: 1.5rem;
+  }
+  .lead {
+    max-width: 43ch;
+  }
+</style>
