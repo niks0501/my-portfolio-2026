@@ -75,6 +75,7 @@ Publication assets live in `public/`:
 
 - `fonts/` — local Newsreader faces and SIL Open Font License
 - `images/` — monochrome portraits and original-color project screens
+- `images/certificates/` — four flat 1650×1275 WebP printouts of the real certificates, named by credential key. Each hides its verification code and the recipient's middle name behind a charcoal bar, carries no EXIF, XMP or text layer, and was exported from the original PDFs, which are not kept in the repository
 - `og-image.png`
 - `apple-touch-icon.png`
 - `manifest.webmanifest`
