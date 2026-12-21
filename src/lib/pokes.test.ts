@@ -10,6 +10,7 @@ import {
   RECEIPT_PREFIX,
   RECEIPT_TTL_SECONDS,
   REQUEST_KEY_PATTERN,
+  resolveUpstashConfig,
   TOTAL_KEY,
 } from './pokes.ts';
 import {
@@ -411,4 +412,37 @@ test(`${intent}: formats counts, labels, receipt expiry, and carry digit flags`,
     false,
     true,
   ]);
+});
+
+// The Vercel Marketplace Upstash integration sets only the KV_REST_API_* names;
+// production answered 503 while the route read UPSTASH_REDIS_REST_* alone.
+test('poke storage connects with the names the Vercel Upstash integration injects', () => {
+  const marketplace = {
+    KV_REST_API_URL: 'https://brave-pillow-41235.upstash.io',
+    KV_REST_API_TOKEN: 'AaHTAAIjcDEkv-marketplace-token',
+  };
+  const manual = {
+    UPSTASH_REDIS_REST_URL: 'https://calm-heron-20871.upstash.io',
+    UPSTASH_REDIS_REST_TOKEN: 'AVEXAAIjcDFmanual-token',
+  };
+
+  assert.deepEqual(resolveUpstashConfig(marketplace), {
+    url: 'https://brave-pillow-41235.upstash.io',
+    token: 'AaHTAAIjcDEkv-marketplace-token',
+  });
+  assert.deepEqual(resolveUpstashConfig({ ...marketplace, ...manual }), {
+    url: 'https://calm-heron-20871.upstash.io',
+    token: 'AVEXAAIjcDFmanual-token',
+  });
+  assert.deepEqual(
+    resolveUpstashConfig({
+      UPSTASH_REDIS_REST_URL: 'https://calm-heron-20871.upstash.io',
+      ...marketplace,
+    }),
+    {
+      url: 'https://brave-pillow-41235.upstash.io',
+      token: 'AaHTAAIjcDEkv-marketplace-token',
+    },
+  );
+  assert.equal(resolveUpstashConfig({}), null);
 });
