@@ -24,9 +24,47 @@ import { EMAIL, SOCIAL_LINKS } from '../lib/constants';
       <p class="secondary">
         I’m also open to on-the-job training in web or software development.
       </p>
-      <p role="status"></p>
+      <p role="status" data-copy-status></p>
     </div><Engraving />
-  </div><footer class="row micro">
+  </div>
+  <div class="poke-band enhanced" data-poke-row>
+    <div class="poke-line">
+      <span class="poke-greeting" data-poke-greeting>Just saying hi?</span>
+      <div class="poke-group">
+        <button
+          type="button"
+          class="poke-btn"
+          data-poke-btn
+          aria-disabled="false"
+        >
+          <svg viewBox="0 0 30 24" aria-hidden="true">
+            <g class="poke-ship" data-poke-ship>
+              <path
+                d="M1.5 8.5 11 11.8 17.5 2 21 10.7 28.5 7.5 23 17.5H7Z M1.5 8.5 17.5 14.2 28.5 7.5 M17.5 2V14.2 M11 11.8 7 17.5 M21 10.7 23 17.5"
+              ></path>
+            </g>
+            <path d="M4.5 21h7m4 0h10"></path>
+          </svg>
+          <span class="poke-verb" data-poke-verb>Poke Nikko</span>
+        </button>
+        <span class="poke-total">
+          <span class="poke-anchor">
+            <span
+              class="poke-digits"
+              data-poke-digits
+              role="img"
+              aria-label="Loading count">—</span
+            >
+            <span class="poke-fly" data-poke-fly aria-hidden="true">+1</span>
+          </span>
+          <span class="poke-label micro" data-poke-label>Pokes</span>
+        </span>
+      </div>
+      <span class="poke-read" data-poke-read role="status" aria-atomic="true"
+      ></span>
+    </div>
+  </div>
+  <footer class="row micro">
     <span>© {new Date().getFullYear()} Nikko</span><a href="#top"
       >Back to top ↑</a
     >
@@ -35,7 +73,9 @@ import { EMAIL, SOCIAL_LINKS } from '../lib/constants';
 <script>
   import { motion } from '../lib/motion';
   const copy = document.querySelector<HTMLButtonElement>('#copy')!;
-  const status = document.querySelector<HTMLElement>('#contact [role=status]')!;
+  const status = document.querySelector<HTMLElement>(
+    '#contact [data-copy-status]',
+  )!;
   copy.addEventListener('click', async () => {
     status.classList.remove('animating');
     const address =
@@ -52,6 +92,399 @@ import { EMAIL, SOCIAL_LINKS } from '../lib/constants';
       status.textContent = `Copy unavailable. Write to ${address} or use “Email me”.`;
     }
   });
+</script>
+<script>
+  import {
+    changedDigitFlags,
+    createRequestKey,
+    formatPokeCount,
+    formatPokeLabel,
+    isReceiptExpired,
+  } from '../lib/pokeUi';
+
+  type Mode =
+    | 'loading'
+    | 'idle'
+    | 'counted'
+    | 'sending'
+    | 'error'
+    | 'unavailable'
+    | 'rate-limited';
+
+  const row = document.querySelector<HTMLElement>('[data-poke-row]');
+  if (row) {
+    const greeting = row.querySelector<HTMLElement>('[data-poke-greeting]')!;
+    const btn = row.querySelector<HTMLButtonElement>('[data-poke-btn]')!;
+    const verb = row.querySelector<HTMLElement>('[data-poke-verb]')!;
+    const ship = row.querySelector<SVGGElement>('[data-poke-ship]')!;
+    const digits = row.querySelector<HTMLElement>('[data-poke-digits]')!;
+    const fly = row.querySelector<HTMLElement>('[data-poke-fly]')!;
+    const label = row.querySelector<HTMLElement>('[data-poke-label]')!;
+    const read = row.querySelector<HTMLElement>('[data-poke-read]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+    let mode: Mode = 'loading';
+    let confirmedCount: number | null = null;
+    let inFlight = false;
+    let initialLoaded = false;
+    let pendingRetry: { requestKey: string; createdAt: number } | null = null;
+    let lastAnnouncement = '';
+    let frame = 0;
+    let flight: { start: number; swapped: boolean } | null = null;
+
+    function announce(message: string) {
+      if (message === lastAnnouncement) {
+        read.textContent = '';
+        requestAnimationFrame(() => {
+          read.textContent = message;
+        });
+      } else {
+        read.textContent = message;
+      }
+      lastAnnouncement = message;
+    }
+
+    function cancelMotion() {
+      cancelAnimationFrame(frame);
+      flight = null;
+      fly.style.opacity = '0';
+      fly.style.transform = '';
+      ship.getAnimations?.().forEach((anim) => anim.cancel());
+      Array.from(digits.children).forEach((el) => {
+        const node = el as HTMLElement;
+        node.style.transform = '';
+        delete node.dataset.lift;
+      });
+    }
+
+    function renderDigits(count: number | null) {
+      if (count === null) {
+        digits.textContent = '—';
+        digits.setAttribute(
+          'aria-label',
+          mode === 'unavailable' ? 'Count unavailable' : 'Loading count',
+        );
+        label.textContent = formatPokeLabel(null);
+        return;
+      }
+      const formatted = formatPokeCount(count);
+      digits.replaceChildren(
+        ...Array.from(formatted, (char) => {
+          const el = document.createElement('i');
+          el.textContent = char;
+          if (char === ',') el.className = 'poke-comma';
+          return el;
+        }),
+      );
+      digits.setAttribute('aria-label', formatted);
+      label.textContent = formatPokeLabel(count);
+    }
+
+    function paint() {
+      const sending = mode === 'sending';
+      btn.setAttribute('aria-disabled', String(sending));
+      btn.dataset.state = mode;
+
+      if (sending) {
+        verb.textContent = 'Sending…';
+      } else if (mode === 'error') {
+        verb.textContent =
+          pendingRetry && !isReceiptExpired(pendingRetry.createdAt)
+            ? 'Retry poke'
+            : 'Refresh count';
+      } else if (mode === 'unavailable') {
+        verb.textContent = 'Refresh count';
+      } else {
+        verb.textContent = 'Poke Nikko';
+      }
+
+      if (mode === 'counted') {
+        greeting.textContent = 'Thanks for the poke.';
+      } else if (mode === 'error') {
+        greeting.textContent = 'Couldn’t confirm.';
+      } else if (mode === 'unavailable') {
+        greeting.textContent = 'Count unavailable';
+      } else if (mode === 'rate-limited') {
+        greeting.textContent = 'Too many pokes. Try again shortly.';
+      } else if (mode !== 'sending') {
+        greeting.textContent = 'Just saying hi?';
+      }
+
+      renderDigits(confirmedCount);
+    }
+
+    function finishMotion() {
+      cancelMotion();
+      paint();
+    }
+
+    reduce.addEventListener('change', () => {
+      if (reduce.matches) finishMotion();
+    });
+
+    const easeOut = (t: number) => 1 - (1 - t) ** 3;
+
+    function animateConfirmation(nextCount: number) {
+      const oldText =
+        confirmedCount === null ? '—' : formatPokeCount(confirmedCount);
+      const nextText = formatPokeCount(nextCount);
+      const nodes = Array.from(digits.children).reverse() as HTMLElement[];
+      const initial = nodes.map((el) => parseFloat(el.dataset.lift || '0'));
+      const previous = flight;
+
+      cancelMotion();
+      confirmedCount = nextCount;
+      mode = 'counted';
+
+      if (reduce.matches || !window.requestAnimationFrame || oldText === '—') {
+        paint();
+        return;
+      }
+
+      const changed = changedDigitFlags(oldText, nextText);
+      const run: { start: number; swapped: boolean } = {
+        start: performance.now(),
+        swapped: false,
+      };
+      flight = run;
+      const lead = previous ? 0 : 100;
+      const rise =
+        previous && !previous.swapped
+          ? Math.max(75, 150 - (run.start - previous.start))
+          : 150;
+
+      // Immediately reflect button readiness and greeting; digits swap at crest.
+      btn.setAttribute('aria-disabled', 'false');
+      btn.dataset.state = 'counted';
+      verb.textContent = 'Poke Nikko';
+      greeting.textContent = 'Thanks for the poke.';
+
+      if (ship.animate) {
+        ship.style.transformOrigin = '50% 60%';
+        ship.animate(
+          [
+            { transform: 'none' },
+            { transform: 'translateY(-1.5px) rotate(-5deg)', offset: 0.32 },
+            { transform: 'none' },
+          ],
+          { duration: 360, easing: 'cubic-bezier(.2,.73,.19,1)' },
+        );
+      }
+
+      function tick(now: number) {
+        if (flight !== run) return;
+        const elapsed = Math.max(0, now - run.start);
+        const ms = Math.max(0, elapsed - lead);
+        const t = Math.min(1, elapsed / (lead + rise + 270));
+        const arc = 1 - (1 - t) ** 2;
+        const show = Math.min(1, t / 0.14);
+        const fade = Math.max(0, (t - 0.56) / 0.44);
+
+        fly.style.opacity = String(show * (1 - fade * fade * (3 - 2 * fade)));
+        fly.style.transform =
+          'translate(' +
+          (-0.12 + 1.08 * arc) +
+          'em,' +
+          -0.92 * easeOut(t) +
+          'em) scale(' +
+          (0.7 + 0.3 * easeOut(show)) +
+          ')';
+
+        if (ms >= rise && !run.swapped) {
+          run.swapped = true;
+          renderDigits(confirmedCount);
+        }
+        if (ms >= rise + 270) {
+          finishMotion();
+          return;
+        }
+
+        const currentNodes = Array.from(
+          digits.children,
+        ).reverse() as HTMLElement[];
+        currentNodes.forEach((el, i) => {
+          const delay = Math.min(i, 2) * 26;
+          const height = changed[i] ? 0.27 - 0.04 * Math.min(i, 2) : 0;
+          const start = initial[i] || 0;
+          let y = 0;
+          if (ms < rise) {
+            const lag = Math.min(delay, rise * 0.42);
+            const p = Math.max(0, (ms - lag) / (rise - lag));
+            y = start + (height - start) * Math.sin((p * Math.PI) / 2);
+          } else {
+            const p = Math.max(0, (ms - rise - delay) / (270 - delay));
+            if (height) {
+              y =
+                p < 0.72
+                  ? height * (1 - (1 - Math.cos((p / 0.72) * Math.PI)) / 2) -
+                    (0.022 * (1 - Math.cos((p / 0.72) * Math.PI))) / 2
+                  : -0.022 * (1 - easeOut((p - 0.72) / 0.28));
+            }
+          }
+          el.dataset.lift = String(y);
+          el.style.transform = y ? `translateY(${-y}em)` : '';
+        });
+
+        frame = requestAnimationFrame(tick);
+      }
+
+      frame = requestAnimationFrame(tick);
+    }
+
+    async function fetchCount(): Promise<boolean> {
+      if (inFlight) return false;
+      const recovering = mode === 'unavailable' || mode === 'error';
+      inFlight = true;
+      mode = 'sending';
+      paint();
+
+      try {
+        const res = await fetch('/api/pokes/', {
+          method: 'GET',
+          cache: 'no-store',
+          credentials: 'same-origin',
+        });
+        if (!res.ok) {
+          if (res.status === 429) {
+            mode = 'rate-limited';
+            paint();
+            announce('Too many pokes. Try again shortly.');
+            return false;
+          }
+          throw new Error('Count request failed');
+        }
+        const data = (await res.json()) as { count?: unknown };
+        if (
+          typeof data.count !== 'number' ||
+          !Number.isSafeInteger(data.count) ||
+          data.count < 0
+        ) {
+          throw new Error('Invalid count payload');
+        }
+        // Never allow a stale read to roll back a higher confirmed total.
+        confirmedCount =
+          confirmedCount === null
+            ? data.count
+            : Math.max(confirmedCount, data.count);
+        mode = 'idle';
+        pendingRetry = null;
+        paint();
+        if (recovering) {
+          const word = confirmedCount === 1 ? 'poke' : 'pokes';
+          announce(`Count loaded. ${formatPokeCount(confirmedCount)} ${word}.`);
+        }
+        return true;
+      } catch {
+        mode = confirmedCount === null ? 'unavailable' : 'error';
+        paint();
+        if (confirmedCount === null) {
+          announce('Count unavailable. Refresh count.');
+        } else {
+          announce('Couldn’t refresh the count.');
+        }
+        return false;
+      } finally {
+        inFlight = false;
+      }
+    }
+
+    async function sendPoke() {
+      if (inFlight) return;
+
+      if (mode === 'unavailable') {
+        await fetchCount();
+        return;
+      }
+
+      if (pendingRetry && isReceiptExpired(pendingRetry.createdAt)) {
+        pendingRetry = null;
+        await fetchCount();
+        return;
+      }
+
+      const requestKey = pendingRetry
+        ? pendingRetry.requestKey
+        : createRequestKey();
+      const createdAt = pendingRetry ? pendingRetry.createdAt : Date.now();
+      pendingRetry = { requestKey, createdAt };
+
+      inFlight = true;
+      mode = 'sending';
+      paint();
+
+      try {
+        const res = await fetch('/api/pokes/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ requestKey }),
+          cache: 'no-store',
+          credentials: 'same-origin',
+        });
+
+        if (res.status === 429) {
+          pendingRetry = null;
+          mode = 'rate-limited';
+          paint();
+          announce('Too many pokes. Try again shortly.');
+          return;
+        }
+
+        if (!res.ok) {
+          throw new Error('Poke request failed');
+        }
+
+        const data = (await res.json()) as { count?: unknown };
+        if (
+          typeof data.count !== 'number' ||
+          !Number.isSafeInteger(data.count) ||
+          data.count < 0
+        ) {
+          throw new Error('Invalid poke response');
+        }
+
+        pendingRetry = null;
+        const nextTotal =
+          confirmedCount === null
+            ? data.count
+            : Math.max(confirmedCount, data.count);
+        const word = nextTotal === 1 ? 'poke' : 'pokes';
+        animateConfirmation(nextTotal);
+        announce(`Poke counted. ${formatPokeCount(nextTotal)} ${word}.`);
+      } catch {
+        cancelMotion();
+        mode = 'error';
+        paint();
+        announce('Couldn’t confirm your poke. Retry poke.');
+      } finally {
+        inFlight = false;
+      }
+    }
+
+    btn.addEventListener('click', () => {
+      void sendPoke();
+    });
+
+    function ensureInitialLoad() {
+      if (initialLoaded) return;
+      initialLoaded = true;
+      void fetchCount();
+    }
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            observer.disconnect();
+            ensureInitialLoad();
+          }
+        },
+        { rootMargin: '400px' },
+      );
+      observer.observe(row);
+    } else {
+      ensureInitialLoad();
+    }
+  }
 </script>
 <style>
   .ending {
@@ -88,13 +521,189 @@ import { EMAIL, SOCIAL_LINKS } from '../lib/constants';
     max-width: 40rem;
     font-size: 0.875rem;
   }
-  [role='status'] {
+  [data-copy-status] {
     padding-block: 0.65rem;
     min-height: 4.5em;
     font-size: 0.875rem;
   }
-  footer {
+  .poke-band {
+    container-type: inline-size;
     margin-top: 1rem;
+  }
+  .poke-line {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.875rem, 3cqw, 1.75rem);
+    flex-wrap: wrap;
+    border-top: 1px solid var(--rule);
+    padding: clamp(1.375rem, 4.8cqw, 2.5rem) 0;
+    position: relative;
+  }
+  .poke-greeting {
+    font: italic 500 clamp(1.5rem, 4.9cqw, 2.8rem)/1.15 var(--display);
+    letter-spacing: -0.04em;
+    flex: 1 1 auto;
+    padding-top: 0.15em;
+    min-width: 0;
+  }
+  .poke-group {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 4cqw, 2rem);
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .poke-btn {
+    appearance: none;
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-width: 144px;
+    padding: 0.75rem 1.1rem;
+    background: var(--ink);
+    color: var(--paper);
+    border: 0;
+    border-radius: 3rem;
+    font:
+      normal 0.9375rem/1.3 Arial,
+      sans-serif;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: normal;
+    transition: transform 140ms cubic-bezier(0.2, 0.73, 0.19, 1);
+  }
+  .poke-btn svg {
+    display: block;
+    flex: none;
+    width: 24px;
+    height: 20px;
+    color: inherit;
+    overflow: visible;
+  }
+  .poke-btn svg * {
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.55;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .poke-btn:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+  }
+  .poke-btn:hover:not([aria-disabled='true']) .poke-verb {
+    text-decoration: underline 1px;
+    text-underline-offset: 4px;
+  }
+  .poke-btn:active:not([aria-disabled='true']) {
+    transform: scale(0.97);
+    background: #e8e8e8;
+  }
+  .poke-btn[aria-disabled='true'] {
+    background: transparent;
+    outline: 1px solid var(--rule);
+    outline-offset: -1px;
+    color: color-mix(in srgb, var(--ink) 67%, var(--paper));
+    cursor: default;
+  }
+  .poke-btn[aria-disabled='true']:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+  }
+  .poke-total {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .poke-anchor {
+    display: inline-flex;
+    position: relative;
+    align-items: baseline;
+  }
+  .poke-digits {
+    font: 500 clamp(1.75rem, 5cqw, 2.8rem)/1 var(--display);
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.17em;
+    display: inline-flex;
+    align-items: baseline;
+    min-width: 1.65em;
+    justify-content: flex-end;
+  }
+  .poke-digits :global(i) {
+    display: inline-block;
+    flex: none;
+    width: 0.55em;
+    font: inherit;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+  .poke-digits :global(i.poke-comma) {
+    width: 0.23em;
+  }
+  .poke-fly {
+    position: absolute;
+    left: 100%;
+    bottom: 65%;
+    white-space: nowrap;
+    font: 500 clamp(1.0625rem, 2.85cqw, 1.375rem)/1 var(--display);
+    letter-spacing: -0.035em;
+    font-variant-numeric: lining-nums;
+    transform-origin: 20% 90%;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0;
+    color: var(--ink);
+  }
+  .poke-read {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @container (max-width: 592px) {
+    .poke-greeting {
+      flex-basis: 100%;
+      font-size: clamp(1.5625rem, 7.2cqw, 2rem);
+    }
+    .poke-group {
+      width: 100%;
+    }
+    .poke-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.025em;
+    }
+    .poke-btn {
+      font-size: 0.875rem;
+      min-width: 134px;
+      padding-inline: 0.9375rem;
+    }
+    .poke-digits {
+      font-size: 1.75rem;
+    }
+  }
+  @container (max-width: 360px) {
+    .poke-total {
+      gap: 5px;
+    }
+    .poke-group {
+      gap: 12px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .poke-btn {
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+  footer {
     border-top: 3px double;
     padding: 12px 0 2rem;
   }

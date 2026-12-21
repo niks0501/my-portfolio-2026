@@ -217,7 +217,7 @@ Use [GitHub contributions](src/lib/contributions.ts), never sample commits. The 
 
 ### Résumé, Contact and missing page
 
-Link résumé highlights to supporting sections and the capstone case. Keep Download PDF separate. [Contact](src/components/ContactFooter.astro) pairs the open engraving with a selectable address, mail link, social links, training availability and Back to top. Announce copy success; on failure select the address and offer email. The [404](src/pages/404.astro) uses the same open drawing with Back home and Selected work.
+Link résumé highlights to supporting sections and the capstone case. Keep Download PDF separate. [Contact](src/components/ContactFooter.astro) pairs the open engraving with a selectable address, mail link, social links, training availability and Back to top. Announce copy success; on failure select the address and offer email. Below the invitation and engraving and above the footer double rule, the enhanced-only visitor poke row pairs an italic Newsreader greeting with a white paper-boat **Poke Nikko** pill, tabular Newsreader total and Courier `POKE`/`POKES` label, backed by the same-origin `/api/pokes/` route and atomic Upstash Redis storage. A confirmed poke floats one `+1` up and right ahead of a carry-staggered digit jump and brief boat tip, with no cooldown, timed reset or automatic repeat; reduced motion skips all transitions immediately, and disabled scripting omits only the poke row. The [404](src/pages/404.astro) uses the same open drawing with Back home and Selected work.
 
 ### Motion and fallbacks
 
