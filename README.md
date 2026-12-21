@@ -2,6 +2,8 @@
 
 Nikko’s software engineering portfolio presents seven projects, technical skills, education and certifications. The site separates selected work from project experience, education, skills and certifications.
 
+[DESIGN.md](DESIGN.md) is the design source of truth for Paper and Ink, component behavior, accessibility and visual review.
+
 ## Stack
 
 - Astro 6

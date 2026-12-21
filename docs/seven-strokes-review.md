@@ -1,6 +1,6 @@
-# Seven strokes plan: design and responsive review guidance
+# Seven strokes plan: historical design and responsive review guidance
 
-This guide applies the locally installed Impeccable and Taste design skills to the approved Seven strokes plan. Use it when reviewing any part of that plan. Source provenance is in `.agents/skills/PROVENANCE.md`.
+> **Historical only.** Seven strokes predates the current portfolio. Use [DESIGN.md](../DESIGN.md) for design decisions and review.
 
 ## Audience
 
