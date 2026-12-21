@@ -81,15 +81,15 @@ export const skills = {
   Concepts: [
     'REST APIs',
     'MVC architecture',
-    'role-based access control',
-    'offline data synchronization',
-    'payment gateway integration',
+    'Role-based access control',
+    'Offline data synchronization',
+    'Payment gateway integration',
   ],
   Networking: [
     'Cisco Packet Tracer',
     'TCP/IP',
     'LAN/WAN configuration',
-    'subnetting (VLSM)',
+    'Subnetting (VLSM)',
   ],
 } as const;
 

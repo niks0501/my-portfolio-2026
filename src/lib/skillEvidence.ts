@@ -14,8 +14,7 @@ export const skillEvidence: Record<
   },
   Python: {
     project: 'whisper-transcriber',
-    example:
-      'A Python command-line tool that transcribes interviews in chunks.',
+    example: 'Python command-line tool that transcribes interviews in chunks.',
   },
   Laravel: {
     project: 'PorSca POS',
@@ -27,7 +26,7 @@ export const skillEvidence: Record<
   },
   Expo: {
     project: 'CaneGuard',
-    example: 'The React Native app runs on Expo.',
+    example: 'Expo runtime for the React Native app.',
   },
   JavaFX: {
     project: 'Enrollment Management System',
@@ -35,16 +34,16 @@ export const skillEvidence: Record<
   },
   Bootstrap: {
     project: 'LumbanganSystem',
-    example: 'Resident request screens use Bootstrap.',
+    example: 'Bootstrap for resident request screens.',
   },
   'TensorFlow Lite': {
     project: 'CaneGuard',
-    example: 'MobileNetV2 runs offline for disease checks.',
+    example: 'Offline MobileNetV2 model for disease checks.',
   },
   'Google OR-Tools': {
     project: 'Enrollment Management System',
     example:
-      'Schedules subjects around time, room, faculty and section limits.',
+      'Subject scheduling around time, room, faculty and section limits.',
   },
   MySQL: {
     project: 'Pig-Sikap',
@@ -52,11 +51,11 @@ export const skillEvidence: Record<
   },
   PDO: {
     project: 'LumbanganSystem',
-    example: 'Resident records are read and written through PDO.',
+    example: 'PDO access for reading and writing resident records.',
   },
   'GitHub Actions (CI/CD)': {
     project: 'PorSca POS',
-    example: 'GitHub Actions runs the API tests with Newman.',
+    example: 'API tests run with Newman via GitHub Actions.',
   },
   Sentry: {
     project: 'CaneGuard',
@@ -74,21 +73,21 @@ export const skillEvidence: Record<
     project: 'LumbanganSystem',
     example: 'PHP MVC structure for the barangay system.',
   },
-  'role-based access control': {
+  'Role-based access control': {
     project: 'CaneGuard',
-    example: 'Staff open reports according to their role.',
+    example: 'Role-based report access for staff.',
   },
-  'offline data synchronization': {
+  'Offline data synchronization': {
     project: 'CaneGuard',
-    example: 'Offline scans sync to the dashboard when service returns.',
+    example: 'Offline scan sync to the dashboard when service returns.',
   },
-  'payment gateway integration': {
+  'Payment gateway integration': {
     project: 'PorSca POS',
     example: 'PayMongo QR Ph with retry protection against double charges.',
   },
   Vue: {
     project: 'Pig-Sikap',
-    example: 'The farm screens use Vue with Laravel.',
+    example: 'Vue and Laravel farm screens.',
   },
   React: {
     project: 'Dirty2Data',
