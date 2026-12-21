@@ -46,6 +46,29 @@ export type UpstashConfig = {
   token: string;
 };
 
+export type UpstashEnv = {
+  UPSTASH_REDIS_REST_URL?: string;
+  UPSTASH_REDIS_REST_TOKEN?: string;
+  KV_REST_API_URL?: string;
+  KV_REST_API_TOKEN?: string;
+};
+
+// The Vercel Marketplace Upstash integration injects only the KV_REST_API_* names,
+// while a database connected by hand uses the UPSTASH_REDIS_REST_* names.
+// Each name family is taken whole so a URL is never paired with another database's token.
+export function resolveUpstashConfig(env: UpstashEnv): UpstashConfig | null {
+  if (env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN) {
+    return {
+      url: env.UPSTASH_REDIS_REST_URL,
+      token: env.UPSTASH_REDIS_REST_TOKEN,
+    };
+  }
+  if (env.KV_REST_API_URL && env.KV_REST_API_TOKEN) {
+    return { url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN };
+  }
+  return null;
+}
+
 type FetchLike = typeof fetch;
 
 function parseCount(value: unknown): number {

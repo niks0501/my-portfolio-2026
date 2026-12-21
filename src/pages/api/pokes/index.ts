@@ -2,6 +2,8 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import {
+  KV_REST_API_TOKEN,
+  KV_REST_API_URL,
   UPSTASH_REDIS_REST_TOKEN,
   UPSTASH_REDIS_REST_URL,
 } from 'astro:env/server';
@@ -10,14 +12,20 @@ import {
   handlePokesGet,
   handlePokesPost,
   methodNotAllowedResponse,
+  resolveUpstashConfig,
 } from '../../../lib/pokes';
 
 function getStore() {
-  const url = UPSTASH_REDIS_REST_URL ?? process.env.UPSTASH_REDIS_REST_URL;
-  const token =
-    UPSTASH_REDIS_REST_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) return null;
-  return createUpstashPokeStore({ url, token });
+  return createUpstashPokeStore(
+    resolveUpstashConfig({
+      UPSTASH_REDIS_REST_URL:
+        UPSTASH_REDIS_REST_URL ?? process.env.UPSTASH_REDIS_REST_URL,
+      UPSTASH_REDIS_REST_TOKEN:
+        UPSTASH_REDIS_REST_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN,
+      KV_REST_API_URL: KV_REST_API_URL ?? process.env.KV_REST_API_URL,
+      KV_REST_API_TOKEN: KV_REST_API_TOKEN ?? process.env.KV_REST_API_TOKEN,
+    }),
+  );
 }
 
 export const GET: APIRoute = ({ request }) => {
