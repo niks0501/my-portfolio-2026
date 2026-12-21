@@ -1,4 +1,6 @@
 export const lineCount = 28;
+export const minLines = 12;
+export const maxLines = 48;
 
 export function engraving(lines: number, open: boolean) {
   const paths = [];

@@ -3,6 +3,7 @@ import { profile, location } from '../lib/profile';
 import { EMAIL } from '../lib/constants';
 import Engraving from './Engraving.astro';
 import { lineCount } from '../lib/engraving';
+import { portraitKey, linesKey } from '../lib/preferences';
 ---
 
 <section id="hero">
@@ -53,33 +54,75 @@ const spacing = u + .66 * u * (1 - u)
       </details>
     </figcaption>
   </figure>
+  <script is:inline define:vars={{ portraitKey, linesKey, lineCount }}>
+    // Runs during parsing so the first paint already shows the stored state.
+    // The engravings are drawn at build time with the default count, so they
+    // stay hidden until the module script redraws them, rather than showing
+    // the wrong count.
+    try {
+      if (localStorage.getItem(portraitKey) === 'print') {
+        const develop = document.getElementById('develop');
+        develop.setAttribute('aria-pressed', 'true');
+        develop.textContent = 'Show color';
+      }
+      const stored = localStorage.getItem(linesKey);
+      if (stored !== null && stored !== String(lineCount))
+        document.documentElement.setAttribute('data-redraw', '');
+    } catch {
+      /* Storage may be unavailable in private browsing. */
+    }
+  </script>
 </section>
 <script>
-  import { engraving, lineCount } from '../lib/engraving';
+  import { engraving, minLines, maxLines } from '../lib/engraving';
+  import {
+    linesKey,
+    portraitKey,
+    readLines,
+    readPrint,
+    remember,
+  } from '../lib/preferences';
   const develop = document.querySelector<HTMLButtonElement>('#develop')!;
-  develop.onclick = () => {
-    const print = develop.getAttribute('aria-pressed') !== 'true';
+  function showPrint(print: boolean) {
     develop.setAttribute('aria-pressed', String(print));
     develop.textContent = print ? 'Show color' : 'Show print';
+  }
+  develop.onclick = () => {
+    const print = develop.getAttribute('aria-pressed') !== 'true';
+    showPrint(print);
+    remember(portraitKey, print ? 'print' : 'color');
   };
+  showPrint(readPrint());
   document.querySelector<HTMLElement>('.lens')!.onclick = () => develop.click();
-  let lines = lineCount;
+  let lines = readLines();
   const less = document.querySelector<HTMLButtonElement>('#less')!,
     more = document.querySelector<HTMLButtonElement>('#more')!;
-  function draw(delta: number) {
-    lines += delta;
-    less.disabled = lines === 12;
-    more.disabled = lines === 48;
+  function draw() {
+    less.disabled = lines === minLines;
+    more.disabled = lines === maxLines;
     document.querySelector('#hero output')!.textContent = lines + ' lines';
     for (const path of document.querySelectorAll<SVGPathElement>(
       '.engraving path',
     ))
       path.setAttribute('d', engraving(lines, path.dataset.open === 'true'));
   }
-  less.onclick = () => draw(-2);
-  more.onclick = () => draw(2);
+  less.onclick = () => {
+    lines -= 2;
+    draw();
+    remember(linesKey, String(lines));
+  };
+  more.onclick = () => {
+    lines += 2;
+    draw();
+    remember(linesKey, String(lines));
+  };
+  draw();
+  document.documentElement.removeAttribute('data-redraw');
 </script>
 <style>
+  :global(html[data-redraw]) :global(.engraving) {
+    visibility: hidden;
+  }
   #hero {
     display: grid;
     grid-template-columns: 47% 53%;
