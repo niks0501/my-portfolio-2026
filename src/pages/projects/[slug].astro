@@ -1,6 +1,7 @@
 ---
 export const prerender = true;
 import GalleryIndex from '../../components/GalleryIndex.astro';
+import ProjectMark from '../../components/ProjectMark.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getProjects } from '../../lib/projects';
 import { getJsonLdProject } from '../../lib/seo';
@@ -53,7 +54,7 @@ const {
           )
         }
       </nav>
-      <h1 class="headline">{title}</h1>
+      <h1 class="headline"><ProjectMark slug={project.slug} />{title}</h1>
       <p class="micro meta">
         {year && `${year} · `}{role} &nbsp; / &nbsp; {stack.join(' · ')}
       </p>
@@ -82,8 +83,14 @@ const {
     letter-spacing: 0;
   }
   h1 {
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
     margin: clamp(1.5rem, 4vw, 3rem) 0 0.75rem;
     font-size: min(9.7vw, 5.8rem);
+  }
+  h1 :global(.project-mark) {
+    height: 0.5em;
   }
   .story {
     border-top: 1px solid;

@@ -1,5 +1,6 @@
 ---
 import type { Project } from '../types/project';
+import ProjectMark from './ProjectMark.astro';
 interface Props {
   project: Project;
   index: number;
@@ -12,7 +13,7 @@ const { slug, title, year, role, question, stack, githubUrl, gallery } =
 <details open={index === 0} data-id={slug}>
   <summary class="project-toggle" aria-controls={`preview-${slug}`}>
     <span class="micro">{String(index + 1).padStart(2, '0')}</span>
-    <span class="name">{title}</span>
+    <span class="name"><ProjectMark {slug} />{title}</span>
     <span class="micro year">{year && `${year} · `}{role}</span>
     <span class="sign" aria-hidden="true"></span>
   </summary>
@@ -50,8 +51,14 @@ const { slug, title, year, role, question, stack, githubUrl, gallery } =
     padding: clamp(1rem, 2.6vw, 1.8rem) 0 clamp(0.9rem, 2vw, 1.5rem);
   }
   .name {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
     font: 500 clamp(1.5rem, 4.9vw, 2.8rem)/1.2 var(--display);
     letter-spacing: -0.035em;
+  }
+  .name :global(.project-mark) {
+    height: 0.75em;
   }
   summary:hover .name {
     text-decoration: underline;
