@@ -1,90 +1,113 @@
 ---
-import { profile, experience, skills, alsoUsed } from '../lib/profile';
+import { profile, experience } from '../lib/profile';
 import { caseUrl } from '../lib/projects';
+import ProjectMark from './ProjectMark.astro';
+import SkillsReference from './SkillsReference.astro';
 import type { Project } from '../types/project';
 interface Props {
   projects: Project[];
 }
 const { education } = profile;
 const { projects } = Astro.props;
+const slugOf = (name: string) =>
+  projects.find((p) => p.title === name)?.slug ?? '';
 ---
 
 <section id="about" class="chapter">
   <h2 class="label"><span>02</span>About</h2>
-  <p class="note">
-    I study IT and Business Analytics in Batangas. In Dirty2Data, I built an
-    undo button for the moment you realize you’ve just deleted the wrong rows.
-  </p>
   <p class="intent">
-    {profile.objective} I’m also interested in junior software engineering roles.
+    {profile.status} in Batangas. {profile.objective} I’m also interested in junior
+    software engineering roles.
+  </p>
+  <p class="note">
+    In <a href={caseUrl(projects, 'Dirty2Data')}>Dirty2Data</a>, I built an undo
+    button for the moment you realize you’ve just deleted the wrong rows.
   </p>
 </section>
 <section id="experience" class="chapter">
-  <h2 class="label"><span>03</span>Experience</h2>
-  <dl>
+  <h2 class="label"><span>03</span>Project roles</h2>
+  <ol class="timeline">
     {
-      experience.map(({ name, dates, role }) => {
-        return (
-          <div>
-            <dt class="micro">{dates}</dt>
-            <dd>
-              <a href={caseUrl(projects, name)}>{name}</a> · {role}
-            </dd>
-          </div>
-        );
-      })
+      experience.map(({ name, dates, role }) => (
+        <li>
+          <span class="micro">{dates}</span>
+          <ProjectMark slug={slugOf(name)} />
+          <span class="what">
+            <a href={caseUrl(projects, name)}>{name}</a>
+            <span>{role}</span>
+          </span>
+        </li>
+      ))
     }
-    <div>
-      <dt class="micro">Education</dt>
-      <dd>{education.degree}<br />{education.school}<br />{education.dates}</dd>
-    </div>
-  </dl>
+  </ol>
+  <h3 class="micro baseline">Education</h3>
+  <p class="school">{education.school}</p>
+  <p>{education.degree}</p>
+  <p class="micro">{education.dates}</p>
 </section>
 <section id="skills" class="chapter">
   <h2 class="label"><span>04</span>Skills</h2>
-  <dl>
-    {
-      Object.entries(skills).map(([group, items]) => (
-        <div>
-          <>
-            <dt class="micro">{group}</dt>
-            <dd>{items.join(', ')}</dd>
-          </>
-        </div>
-      ))
-    }
-    <div><dt class="micro">Also used</dt><dd>{alsoUsed.join(', ')}</dd></div>
-  </dl>
+  <SkillsReference {projects} />
 </section>
 <style>
   .note {
+    margin-top: clamp(1.5rem, 4vw, 2.5rem);
     font: 500 clamp(1.55rem, 4.7vw, 2.65rem)/1.17 var(--display);
     letter-spacing: -0.024em;
     text-wrap: pretty;
   }
+  .note a {
+    display: inline;
+    min-height: 0;
+    font: inherit;
+  }
   .intent {
-    margin-top: clamp(1.5rem, 4vw, 2.5rem);
+    max-width: 44rem;
     border-left: 2px solid;
     padding-left: 18px;
   }
-  dl > div {
+  .timeline {
+    border-left: 2px solid;
+    margin-left: 0.4rem;
+  }
+  .timeline li {
     display: grid;
-    grid-template-columns: 26% 1fr;
-    gap: 3%;
-    align-items: baseline;
-    padding: 14px 0;
+    grid-template-columns: 9rem auto 1fr;
+    gap: 0.5rem 1.25rem;
+    align-items: center;
+    padding: 14px 0 14px 1.25rem;
     border-bottom: 1px solid var(--rule);
   }
-  dd a {
-    font: inherit;
+  .what {
+    display: grid;
+    justify-items: start;
+    text-align: left;
+    font: 500 clamp(1.15rem, 3vw, 1.6rem)/1.27 var(--display);
   }
-  dd {
-    font: 500 clamp(1.2rem, 3.2vw, 1.8rem)/1.27 var(--display);
+  .what a {
+    font: inherit;
+    min-height: 44px;
+    justify-content: flex-start;
+  }
+  .what span {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+  .baseline {
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+    padding-top: 1rem;
+    border-top: 3px double;
+  }
+  .school {
+    font: 500 clamp(1.3rem, 3.4vw, 1.9rem)/1.25 var(--display);
   }
   @media (max-width: 37rem) {
-    dl > div {
-      grid-template-columns: 1fr;
-      gap: 0.4rem;
+    .timeline li {
+      grid-template-columns: auto 1fr;
+    }
+    .timeline li .micro {
+      grid-column: 1 / -1;
     }
   }
 </style>

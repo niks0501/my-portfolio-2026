@@ -1,13 +1,48 @@
 ---
 import { certifications, additionalTraining } from '../lib/profile';
+import { caseUrl } from '../lib/projects';
+import ProjectMark from './ProjectMark.astro';
+import type { Project } from '../types/project';
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
+const services = [
+  [
+    'Web apps & interfaces',
+    'LumbanganSystem',
+    'Screens residents use to follow a request.',
+  ],
+  [
+    'Reports & dashboards',
+    'CaneGuard',
+    'A Laravel dashboard where staff review field reports.',
+  ],
+  [
+    'Internal tools & automation',
+    'whisper-transcriber',
+    'A command-line tool that resumes long transcriptions.',
+  ],
+] as const;
 ---
 
 <section id="services" class="chapter">
   <h2 class="label"><span>06</span>Services</h2>
-  <ul class="display">
-    <li>Web apps &amp; interfaces</li><li>Reports &amp; dashboards</li><li>
-      Internal tools &amp; automation
-    </li>
+  <ul class="offer">
+    {
+      services.map(([name, work, example]) => {
+        const slug = projects.find((p) => p.title === work)?.slug ?? '';
+        return (
+          <li>
+            <p class="display">{name}</p>
+            <p>
+              <ProjectMark {slug} />
+              <a href={caseUrl(projects, work)}>{work}</a> · {example}
+            </p>
+          </li>
+        );
+      })
+    }
   </ul>
   <details id="certifications">
     <summary class="row"
@@ -34,6 +69,22 @@ import { certifications, additionalTraining } from '../lib/profile';
   </details>
 </section>
 <style>
+  .offer li {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .offer p:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.7rem;
+    align-items: center;
+  }
+  .offer a {
+    font-size: 1rem;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
   details {
     margin-top: clamp(1.8rem, 5vw, 3rem);
   }

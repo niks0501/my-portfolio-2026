@@ -1,0 +1,150 @@
+---
+import { skills, alsoUsed } from '../lib/profile';
+import { skillEvidence } from '../lib/skillEvidence';
+import ProjectMark from './ProjectMark.astro';
+import type { Project } from '../types/project';
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
+const groups: [string, readonly string[]][] = [
+  ...Object.entries(skills),
+  ['Also used', alsoUsed],
+];
+const find = (skill: string) => {
+  const entry = skillEvidence[skill];
+  const project = entry && projects.find((p) => p.title === entry.project);
+  return entry && project ? { ...entry, project } : null;
+};
+const id = (name: string) => name.toLowerCase().replace(/[^a-z]+/g, '-');
+---
+
+<div class="reference" id="skill-reference">
+  <div class="tabs enhanced" role="group" aria-label="Skill groups">
+    {
+      groups.map(([name, items], i) => (
+        <button
+          type="button"
+          data-group={id(name)}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+        >
+          <span>{name}</span>
+          <span class="micro">{items.length}</span>
+        </button>
+      ))
+    }
+  </div>
+  <div class="groups">
+    {
+      groups.map(([name, items], i) => (
+        <section id={`skills-${id(name)}`} data-on={i === 0 ? '' : undefined}>
+          <h3 class="micro">{name}</h3>
+          <ul>
+            {items.map((skill) => {
+              const hit = find(skill);
+              return (
+                <li>
+                  <span class="name">{skill}</span>
+                  {hit && (
+                    <span class="proof">
+                      <a href={`/projects/${hit.project.slug}/`}>
+                        <ProjectMark slug={hit.project.slug} />
+                        {hit.project.title}
+                      </a>
+                      {hit.example}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</div>
+<style>
+  .tabs {
+    display: none;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .tabs button {
+    min-height: 44px;
+    display: inline-flex;
+    gap: 0.6rem;
+    align-items: center;
+    border: 1px solid;
+    padding: 0 0.9rem;
+  }
+  .tabs button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  h3 {
+    margin: 1.4rem 0 0.4rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: minmax(9rem, 28%) 1fr;
+    gap: 0.4rem 3%;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--rule);
+    font: 500 1.15rem/1.3 var(--display);
+  }
+  .proof {
+    font: 0.9375rem/1.45 var(--body, inherit);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.7rem;
+    align-items: baseline;
+  }
+  .proof a {
+    font-size: 0.9375rem;
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-height: 44px;
+  }
+  .proof a :global(.project-mark) {
+    height: 0.9em;
+  }
+  /* Only a wide screen with script shows one group; phones and no-script show all. */
+  @media (min-width: 58rem) {
+    .tabs {
+      display: flex;
+    }
+    :global(html.js) .groups {
+      min-height: 26rem;
+    }
+    :global(html.js) section:not([data-on]) {
+      display: none;
+    }
+    :global(html.js) h3 {
+      display: none;
+    }
+  }
+  @media (max-width: 37rem) {
+    li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+<script>
+  const root = document.getElementById('skill-reference');
+  if (root) {
+    const buttons = root.querySelectorAll<HTMLButtonElement>('.tabs button');
+    buttons.forEach((button) =>
+      button.addEventListener('click', () => {
+        for (const other of buttons)
+          other.setAttribute('aria-pressed', String(other === button));
+        for (const section of root.querySelectorAll('section'))
+          section.toggleAttribute(
+            'data-on',
+            section.id === `skills-${button.dataset.group}`,
+          );
+      }),
+    );
+  }
+</script>
