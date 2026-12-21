@@ -1,0 +1,3 @@
+# Vendored design skills stay byte-identical to their pinned upstream revisions.
+.agents/skills/impeccable/
+.agents/skills/design-taste-frontend/
