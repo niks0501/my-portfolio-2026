@@ -30,7 +30,7 @@ Check each part at 320, 390, 768, 1280 and 1600 px, in both themes, at 200% zoom
 ## Accepted decisions to carry into the build
 
 - Portrait reveal: the latest submission chose original color (`portrait_finish` set to color). The plan's default of black and white is superseded. Develop crossfades to the color master, and Print returns to the soft print.
-- The portrait keeps the original face, glasses, hair, clothing and silver folds. The dark photo background behind Nikko is replaced with white, in Ink too, and the page shows through outside and between the folds. This supersedes the earlier rule that kept the full photo and its background whole. No dark panel, replacement scenery or extra frame.
+- The full photo stays whole. Folds sit only in the added space outside it. No crop, mask, slice, stretch, blur or padding.
 - The technology strip has one direction, no scrollbar, a 44 px icon-only pause control, and tooltips that read "Pause animation" or "Resume animation".
 - The Selected work carousel shows Pig-Sikap flat in front, with CaneGuard and PorSca screens receding behind it. Rotation is about 460 ms and wraps through all seven projects.
 - Index keeps three projects per page, the first preview open, independent expansion and Collapse all.
