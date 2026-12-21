@@ -2,7 +2,6 @@
 import type { Project } from '../types/project';
 import { projectTechnologies } from '../lib/technologies';
 import TechnologyMark from './TechnologyMark.astro';
-import GalleryIndex from './GalleryIndex.astro';
 import ProjectMark from './ProjectMark.astro';
 interface Props {
   projects: Project[];
@@ -18,15 +17,11 @@ const { projects } = Astro.props;
   aria-label="Selected work"
 >
   <div class="stage">
-    {
-      projects.map(
-        (
-          { slug, title, year, role, gallery, question, stack, githubUrl },
-          i,
-        ) => (
-          <article data-slug={slug} inert={i !== 0} aria-label={title}>
-            <GalleryIndex {gallery} {title} compact />
-            <div class="info">
+    <div class="infos">
+      {
+        projects.map(
+          ({ slug, title, year, role, question, stack, githubUrl }, i) => (
+            <article data-slug={slug} inert={i !== 0} aria-label={title}>
               <p class="micro">
                 {year && `${year} · `}
                 {role}
@@ -55,21 +50,74 @@ const { projects } = Astro.props;
                   <a href={githubUrl}>GitHub</a>
                 </>
               </div>
+            </article>
+          ),
+        )
+      }
+    </div>
+    <div class="media">
+      <div class="scene">
+        {
+          projects.map(({ gallery, slug }, i) => (
+            <div
+              class="plane"
+              data-slug={slug}
+              data-o={i === 0 ? 0 : i <= 2 ? i : 3}
+              style={`--o:${i === 0 ? 0 : i <= 2 ? i : 3}`}
+              aria-hidden={i !== 0 ? 'true' : undefined}
+              inert={i !== 0}
+            >
+              <div class="mount">
+                <img
+                  class="screen"
+                  src={gallery[0].src}
+                  alt={i === 0 ? gallery[0].caption : ''}
+                  width="800"
+                  height="450"
+                  loading={i < 3 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  draggable="false"
+                />
+              </div>
             </div>
-          </article>
-        ),
-      )
-    }
-    <div class="arrows row">
-      <button aria-label="Previous project">←</button><span class="micro"
-        >1 / {projects.length}</span
-      ><button aria-label="Next project">→</button>
+          ))
+        }
+      </div>
+      {
+        projects.map(({ slug, title, gallery }, i) => (
+          <div
+            class="shots"
+            role="group"
+            aria-label={`${title} screenshots`}
+            data-slug={slug}
+            hidden={i !== 0}
+          >
+            {gallery.map(({ shortLabel, src, caption }, k) => (
+              <button
+                data-src={src}
+                data-caption={caption}
+                aria-pressed={k === 0}
+              >
+                {shortLabel}
+              </button>
+            ))}
+          </div>
+        ))
+      }
+      <div class="arrows row">
+        <button aria-label="Previous project">←</button><span class="micro"
+          >1 / {projects.length}</span
+        ><button aria-label="Next project">→</button>
+      </div>
     </div>
   </div>
   <div class="choices" role="group" aria-label="Choose project">
     {
-      projects.map(({ title }, i) => (
-        <button aria-pressed={i === 0}>{title}</button>
+      projects.map(({ title, slug }, i) => (
+        <button aria-pressed={i === 0}>
+          <ProjectMark {slug} />
+          <span>{title}</span>
+        </button>
       ))
     }
   </div>
@@ -78,31 +126,29 @@ const { projects } = Astro.props;
 <style>
   .stage {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  @media (min-width: 62rem) {
+    .stage {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: clamp(1.5rem, 3.5vw, 3.5rem);
+      align-items: start;
+    }
+  }
+  .infos {
+    display: grid;
+    min-width: 0;
   }
   article {
+    grid-area: 1/1;
     display: grid;
-    grid-template-rows: subgrid;
-    grid-template-columns: subgrid;
-    grid-area: 1/1/7/-1;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto auto;
     min-width: 0;
   }
   article[inert] {
     visibility: hidden;
-  }
-  article[inert] :global(.gallery) {
-    display: none;
-  }
-  article :global(.gallery) {
-    grid-column: 1/-1;
-  }
-  .info {
-    grid-row: 2/7;
-    display: grid;
-    grid-template-rows: subgrid;
-    grid-template-columns: minmax(0, 1fr);
-    min-width: 0;
   }
   h3 {
     display: flex;
@@ -154,11 +200,101 @@ const { projects } = Astro.props;
       display: none;
     }
   }
+  .media {
+    --r: 15cqw;
+    container-type: inline-size;
+    min-width: 0;
+  }
+  @media (max-width: 40rem) {
+    .media {
+      --r: 13cqw;
+    }
+  }
+  /* The rear previews peek out of the reserve on the left; the front plane keeps the full 16:9 frame. */
+  .scene {
+    --pad: clamp(5px, 1.25vw, 12px);
+    position: relative;
+    height: calc((100cqw - var(--r)) * 9 / 16 + 2 * var(--pad) + 2px);
+    perspective: 1300px;
+    perspective-origin: 15% 50%;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+  }
+  @media (max-width: 40rem) {
+    .scene {
+      --pad: 5px;
+    }
+  }
+  .plane {
+    --o: 0;
+    position: absolute;
+    top: 0;
+    left: var(--r);
+    width: calc(100cqw - var(--r));
+    z-index: calc(10 - var(--o));
+    transform-origin: 0 50%;
+    transform: translate3d(
+        calc(var(--o) * var(--r) * -0.55),
+        0,
+        calc(var(--o) * -150px)
+      )
+      rotateY(calc(var(--o) * -9deg - min(var(--o), 1) * 12deg));
+    opacity: calc(1 - var(--o) * 0.12);
+  }
+  .plane[data-o='0'] {
+    transform: none;
+    opacity: 1;
+  }
+  .plane[data-o='3'] {
+    opacity: 0;
+  }
+  .plane[data-o='-1'] {
+    --o: 0;
+    z-index: 11;
+    transform: translate3d(calc(var(--r) * -1.2), 0, 120px) rotateY(34deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .mount {
+    padding: var(--pad);
+    border: 1px solid color-mix(in srgb, var(--ink) 25%, var(--paper));
+    border-radius: 12px;
+    background: var(--paper);
+    box-shadow:
+      0 2px 3px #00000008,
+      0 9px 22px #00000009;
+  }
+  .screen {
+    background: color-mix(in srgb, var(--mat) 46%, var(--paper));
+    outline: none;
+    border-radius: 4px;
+  }
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 8px;
+    padding-left: var(--r);
+  }
+  .shots button {
+    font:
+      clamp(12px, 2.3vw, 14px) 'Courier New',
+      monospace;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+  }
+  .shots button:hover {
+    border-color: var(--rule);
+  }
+  .shots [aria-pressed='true'] {
+    font-weight: bold;
+    border-color: currentColor;
+  }
   .arrows {
-    grid-area: 2/2/7;
-    align-self: center;
-    z-index: 1;
+    justify-content: center;
+    gap: 1rem;
     flex-wrap: nowrap;
+    margin-top: 4px;
+    padding-left: var(--r);
   }
   .arrows button {
     height: 44px;
@@ -172,26 +308,40 @@ const { projects } = Astro.props;
     background: var(--ink);
     color: var(--paper);
   }
+  .arrows span {
+    min-width: 4.5ch;
+    text-align: center;
+  }
   .choices {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 4px;
-    margin-top: 18px;
+    margin-top: 22px;
   }
   .choices button {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
     font-size: clamp(12px, 1.25vw, 14px);
     border-top: 1px solid var(--rule);
     text-decoration: none;
-    min-height: 64px;
-    padding: 4px 2px;
+    min-height: 96px;
+    padding: 10px 2px 4px;
+    text-align: center;
   }
-  .choices button:hover {
+  .choices button :global(.project-mark) {
+    height: 22px;
+  }
+  .choices button:hover span {
     text-decoration: underline;
   }
   .choices [aria-pressed='true'] {
     border-color: currentColor;
     position: relative;
+  }
+  .choices [aria-pressed='true'] span {
     text-decoration: underline;
+    text-underline-offset: 4px;
   }
   .choices [aria-pressed='true']::before {
     content: '';
@@ -201,26 +351,28 @@ const { projects } = Astro.props;
     transform-origin: left;
   }
   @media (prefers-reduced-motion: no-preference) {
+    .plane {
+      transition:
+        transform 460ms var(--ease),
+        opacity 460ms var(--ease);
+    }
+    article.animating :global(.project-mark) {
+      animation: draw 460ms var(--ease);
+    }
+    @keyframes draw {
+      from {
+        clip-path: inset(-30% 100% -30% -30%);
+      }
+      to {
+        clip-path: inset(-30% -30% -30% -30%);
+      }
+    }
     .choices .animating::before {
       animation: select-line 220ms var(--ease);
     }
     @keyframes select-line {
       from {
         transform: translate(var(--dx), var(--dy)) scaleX(var(--ratio));
-      }
-    }
-    article :global(.mount.animating) {
-      /* Pivot at the near edge so wide screens turn into the page, not past the viewport. */
-      transform-origin: calc(50% + var(--side) * 50%) center;
-      animation: turn 460ms var(--ease);
-    }
-    @keyframes turn {
-      from {
-        transform: perspective(1150px) translateZ(-215px)
-          rotateY(calc(var(--side) * -38deg));
-      }
-      to {
-        transform: perspective(1150px) translateZ(0) rotateY(0);
       }
     }
   }
@@ -230,13 +382,6 @@ const { projects } = Astro.props;
     }
   }
   @media (max-width: 40rem) {
-    .stage {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .arrows {
-      grid-area: 7/1;
-      margin-top: 8px;
-    }
     .choices {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }

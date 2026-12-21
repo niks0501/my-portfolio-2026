@@ -51,10 +51,22 @@ const { gallery, title, compact = false } = Astro.props;
             </figure>
           ))}
         </noscript>
-        <div class="row enhanced">
+        <div class="row">
           <>
-            <button data-step="-1">← Previous</button>
-            <button data-step="1">Next image →</button>
+            <button data-step="-1" class="enhanced">
+              ← Previous
+            </button>
+            <a
+              class="full"
+              href={gallery[0].src}
+              target="_blank"
+              rel="noopener"
+            >
+              View full size (new tab)
+            </a>
+            <button data-step="1" class="enhanced">
+              Next image →
+            </button>
           </>
         </div>
       </>
@@ -88,6 +100,8 @@ const { gallery, title, compact = false } = Astro.props;
         (p, i) => (p.style.visibility = i === index ? '' : 'hidden'),
       );
       image.src = shot.dataset.src!;
+      const full = gallery.querySelector<HTMLAnchorElement>('.full');
+      if (full) full.href = shot.dataset.src!;
       image.alt = shot.dataset.caption!;
       gallery.querySelector('[role=status]')!.textContent =
         `${index + 1} of ${buttons.length}: ${image.alt}`;

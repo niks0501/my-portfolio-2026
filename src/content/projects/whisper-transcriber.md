@@ -6,7 +6,14 @@ stack: [Python, Speaker diarization, Subtitles]
 githubUrl: https://github.com/niks0501/whisper-transcriber
 summary: A Python command-line tool for transcribing interviews in chunks and exporting subtitles.
 question: Can I resume a long interview without starting over?
-decision: I built an MIT-licensed Python CLI that splits interviews into chunks, retries failed work and resumes after interruptions. It separates speakers and exports subtitles. Automated tests run in CI. The captures show the real setup wizard and help output, without submitting audio.
+decision: 'I built a command-line tool that splits an interview into chunks, retries failed work and resumes after an interruption.'
+contribution: 'Open source: I built this MIT-licensed Python CLI.'
+process:
+  ['Split into chunks', 'Retry failed work', 'Resume', 'Export subtitles']
+limits: 'The captures show the real setup wizard and help output. I did not submit audio, so they show no transcription results.'
+details:
+  - 'The tool separates speakers and exports TXT, JSON, SRT and VTT subtitles.'
+  - 'Automated tests run in CI.'
 gallery:
   - src: /images/projects/whisper-transcriber/wizard.webp
     shortLabel: Wizard

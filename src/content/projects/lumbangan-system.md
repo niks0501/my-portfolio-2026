@@ -7,7 +7,13 @@ stack: [PHP, MySQL, Bootstrap]
 githubUrl: https://github.com/alfredD-12/LumbanganSystem
 summary: A request tracker for residents and staff of Barangay Lumbangan.
 question: Did the barangay approve my request?
-decision: Our team built the Lumbangan Barangay Management Information System. I worked on the screens and steps residents use to track requests through approval and release. The system manages resident records with PHP MVC, PDO and MySQL, uses Bootstrap and role-based access, and connects to a Python machine learning service.
+decision: 'Residents can follow a request through approval and release.'
+contribution: 'Team project: I worked on the screens and steps residents use to track their requests.'
+process: ['Request', 'Approval', 'Release']
+limits: 'Our team built the system together. My part is the resident-facing tracking screens and steps.'
+details:
+  - 'Our team built the Lumbangan Barangay Management Information System.'
+  - 'The system manages resident records with PHP MVC, PDO and MySQL, uses Bootstrap and role-based access, and connects to a Python machine learning service.'
 gallery:
   - src: /images/projects/lumbangan-system/home.webp
     shortLabel: Home
