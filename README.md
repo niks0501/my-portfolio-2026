@@ -24,6 +24,7 @@ npm run dev
 ```bash
 npm run format:check
 npm run check
+npm test
 npm run build
 ```
 
@@ -49,7 +50,7 @@ Pig-Sikap, Dirty2Data and LumbanganSystem use original home screens and detail c
 
 ## Deployment
 
-The GitHub Actions workflow in `.github/workflows/ci.yml` runs format, Astro type checks, and a production build on pull requests and pushes to `main`.
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs format, Astro type checks, unit tests and a production build on pull requests and pushes to `main`.
 
 Production deployment uses the Vercel CLI after CI passes. Add these repository secrets in GitHub:
 
