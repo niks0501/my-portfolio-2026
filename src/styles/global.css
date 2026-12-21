@@ -288,3 +288,10 @@ html:not(.js) .enhanced {
     }
   }
 }
+
+/* The scripted circle reveal replaces the default cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

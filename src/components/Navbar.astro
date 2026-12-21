@@ -1,3 +1,20 @@
+---
+const sections = Object.entries({
+  hero: 'Introduction',
+  built: 'Built with',
+  'badge-block': 'Badges',
+  projects: 'Selected work',
+  about: 'About',
+  experience: 'Project roles',
+  skills: 'Skills',
+  activity: 'GitHub activity',
+  services: 'Services',
+  certifications: 'Credentials',
+  resume: 'Résumé',
+  contact: 'Contact',
+});
+---
+
 <nav aria-label="Main" class="row mast">
   <a class="brand" href="/" aria-label="Nikko Causapin — Home"
     ><span>Nikko <i>Causapin</i></span></a
@@ -9,7 +26,7 @@
     <a href="/#contact">Contact</a>
   </div>
   <div class="extras">
-    <details>
+    <details class="no-js-map">
       <summary aria-label="All sections"
         ><svg width="20" height="20" fill="currentColor" aria-hidden="true"
           >{
@@ -18,25 +35,24 @@
             )
           }</svg
         ></summary
-      ><div class="map">
-        {
-          Object.entries({
-            hero: 'Introduction',
-            built: 'Built with',
-            'badge-block': 'Badges',
-            projects: 'Selected work',
-            about: 'About',
-            experience: 'Project roles',
-            skills: 'Skills',
-            activity: 'GitHub activity',
-            services: 'Services',
-            certifications: 'Credentials',
-            resume: 'Résumé',
-            contact: 'Contact',
-          }).map(([id, name]) => <a href={'/#' + id}>{name}</a>)
-        }
+      >
+      <div class="map">
+        {sections.map(([id, name]) => <a href={'/#' + id}>{name}</a>)}
       </div>
     </details>
+    <button
+      type="button"
+      class="enhanced sections-open"
+      aria-label="All sections"
+      aria-haspopup="dialog"
+      aria-controls="sections"
+      aria-expanded="false"
+      ><svg width="20" height="20" fill="currentColor" aria-hidden="true"
+        >{
+          [4, 16].map((x) => [4, 16].map((y) => <circle cx={x} cy={y} r="3" />))
+        }</svg
+      ></button
+    >
     <button
       type="button"
       data-theme-toggle
@@ -46,19 +62,94 @@
     >
   </div>
 </nav>
+<dialog
+  id="sections"
+  class="enhanced sections"
+  aria-labelledby="sections-title"
+>
+  <div class="panel">
+    <p id="sections-title" class="micro">All sections</p>
+    <div class="map">
+      {sections.map(([id, name]) => <a href={'/#' + id}>{name}</a>)}
+    </div>
+    <button type="button" class="sections-close" aria-label="Close all sections"
+      ><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"
+        ><path d="M5 5l10 10M15 5L5 15"></path></svg
+      ></button
+    >
+  </div>
+</dialog>
 <script>
-  const menu = document.querySelector<HTMLDetailsElement>('.mast details')!;
-  document.addEventListener('click', (e) => {
-    if (!(e.target as Element).closest('.mast summary')) menu.open = false;
+  import { motion } from '../lib/motion';
+  import { themeReveal } from '../lib/themeReveal';
+  import { sheetMotion, type SheetPhase } from '../lib/sheet';
+  const opener = document.querySelector<HTMLButtonElement>('.sections-open')!;
+  const sheet = document.querySelector<HTMLDialogElement>('#sections')!;
+  const panel = sheet.querySelector<HTMLElement>('.panel')!;
+  let running: Animation[] = [];
+  let closing = false;
+  function play(phase: SheetPhase) {
+    for (const a of running) a.cancel();
+    const {
+      panel: frames,
+      scrim,
+      timing,
+    } = sheetMotion(phase, !motion.matches);
+    const fill = phase === 'close' ? 'forwards' : 'none';
+    running = [
+      panel.animate(frames, { ...timing, fill }),
+      sheet.animate(scrim, { ...timing, fill }),
+    ];
+    return Promise.all(running.map((a) => a.finished)).then(
+      () => true,
+      () => false,
+    );
+  }
+  function present() {
+    closing = false;
+    document.documentElement.classList.add('sections-locked');
+    sheet.showModal();
+    opener.setAttribute('aria-expanded', 'true');
+    play('open');
+  }
+  async function dismiss() {
+    if (!sheet.open || closing) return;
+    closing = true;
+    // Unlock before the fade so a chosen section link can scroll the page.
+    document.documentElement.classList.remove('sections-locked');
+    if ((await play('close')) && closing) sheet.close();
+  }
+  sheet.addEventListener('close', () => {
+    closing = false;
+    for (const a of running) a.cancel();
+    running = [];
+    document.documentElement.classList.remove('sections-locked');
+    opener.setAttribute('aria-expanded', 'false');
+    opener.focus({ preventScroll: true });
   });
-  menu.onkeydown = (e) => {
-    if (e.key === 'Escape') {
-      menu.open = false;
-      menu.querySelector('summary')!.focus();
+  opener.addEventListener('click', present);
+  sheet.querySelector('.sections-close')!.addEventListener('click', dismiss);
+  // Escape fires cancel; prevent the instant close so it animates out.
+  sheet.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    dismiss();
+  });
+  sheet.addEventListener('click', (e) => {
+    if (e.target === sheet) dismiss();
+    else if ((e.target as Element).closest('a')) dismiss();
+  });
+  sheet.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const stops = [...sheet.querySelectorAll<HTMLElement>('a, button')];
+    const first = stops[0]!,
+      last = stops[stops.length - 1]!;
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
     }
-  };
-  menu.addEventListener('focusout', (e) => {
-    if (!menu.contains(e.relatedTarget as Node)) menu.open = false;
   });
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.links a')];
   function indicate() {
@@ -89,7 +180,7 @@
       'meta[name="theme-color"]',
     )!.content = dark ? '#171717' : '#ffffff';
   }
-  toggle.addEventListener('click', () => {
+  function flip() {
     const dark = document.documentElement.classList.toggle('dark');
     syncTheme();
     try {
@@ -97,6 +188,27 @@
     } catch {
       /* Keep the switch functional without persistence. */
     }
+  }
+  toggle.addEventListener('click', () => {
+    const box = toggle.getBoundingClientRect();
+    const reveal = themeReveal(
+      box.left + box.width / 2,
+      box.top + box.height / 2,
+      innerWidth,
+      innerHeight,
+      !motion.matches,
+    );
+    if (!reveal || !document.startViewTransition) return flip();
+    const transition = document.startViewTransition(flip);
+    transition.ready.then(
+      () => {
+        document.documentElement.animate(
+          { clipPath: reveal.clipPath },
+          { ...reveal.timing, pseudoElement: '::view-transition-new(root)' },
+        );
+      },
+      () => {},
+    );
   });
   window.addEventListener('pageshow', () => {
     try {
@@ -140,11 +252,11 @@
   .links {
     gap: clamp(0.8rem, 2vw, 1.5rem);
   }
-  button {
+  [data-theme-toggle] {
     width: 4.4rem;
     font-size: 0.9rem;
   }
-  button::before {
+  [data-theme-toggle]::before {
     content: '';
     width: 0.8em;
     height: 0.8em;
@@ -189,7 +301,7 @@
     width: 44px;
     justify-content: center;
   }
-  .map {
+  .no-js-map .map {
     position: absolute;
     top: 100%;
     right: var(--gutter);
@@ -203,6 +315,122 @@
     border-radius: 14px;
     max-height: 65dvh;
     overflow: auto;
+  }
+  :global(html.js) .no-js-map {
+    display: none;
+  }
+  .sections-open {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+  .sections {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 1rem;
+    border: 0;
+    background: rgb(0 0 0 / 0.4);
+    color: var(--ink);
+    box-sizing: border-box;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .sections[open] {
+    display: grid;
+    place-items: center;
+  }
+  .sections:not([open]) {
+    display: none !important;
+  }
+  .sections::backdrop {
+    background: transparent;
+  }
+  .panel {
+    position: relative;
+    box-sizing: border-box;
+    width: min(26rem, 100%);
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 24px;
+    padding: 1.25rem clamp(1rem, 4vw, 1.5rem) 1rem;
+    box-shadow:
+      0 24px 64px -16px rgb(0 0 0 / 0.35),
+      0 2px 8px rgb(0 0 0 / 0.12);
+    transform-origin: center;
+  }
+  :global(.dark) .panel {
+    outline: 1px solid var(--rule);
+    outline-offset: -1px;
+  }
+  #sections-title {
+    margin: 0;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding-right: 3.5rem;
+  }
+  .panel .map {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1rem;
+  }
+  .panel .map a {
+    text-decoration: none;
+  }
+  .panel .map a:hover {
+    text-decoration: underline;
+  }
+  .sections-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sections-close:hover {
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
+  }
+  .sections-open:hover {
+    text-decoration: none;
+  }
+  .sections-close svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  :global(html.sections-locked),
+  :global(html.sections-locked body) {
+    overflow: hidden;
+  }
+  :global(html.sections-locked) {
+    scrollbar-gutter: stable;
   }
   .map a {
     justify-content: start;
