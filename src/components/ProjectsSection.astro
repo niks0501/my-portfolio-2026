@@ -38,7 +38,9 @@ const { projects } = Astro.props;
     arrows = buttons('.arrows button'),
     pages = buttons('.pages button');
   const rows = Array.from(listing.querySelectorAll('details'));
-  const slides = Array.from(carousel.querySelectorAll('article'));
+  const slides = Array.from(carousel.querySelectorAll<HTMLElement>('article'));
+  const planes = Array.from(carousel.querySelectorAll<HTMLElement>('.plane'));
+  const groups = Array.from(carousel.querySelectorAll<HTMLElement>('.shots'));
   const collapse = buttons('#collapse')[0]!;
   const limit = 3;
   let saved = history.state?.work;
@@ -59,10 +61,9 @@ const { projects } = Astro.props;
     const open = rows.filter((r) => r.open).map((r) => r.dataset.id);
     collapse.disabled = !open.length;
     const shots = Object.fromEntries(
-      slides.map((s) => [
-        s.dataset.slug,
-        s.querySelector<HTMLButtonElement>('.shots [aria-pressed=true]')
-          ?.dataset.src,
+      groups.map((g) => [
+        g.dataset.slug,
+        g.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.dataset.src,
       ]),
     );
     const work = {
@@ -98,24 +99,57 @@ const { projects } = Astro.props;
     listing.querySelector('[role=status]')!.textContent =
       `${start + 1}–${Math.min(start + limit, rows.length)} of ${rows.length}`;
   }
+  function show(i: number, animate: boolean) {
+    const image = planes[i]!.querySelector('img')!;
+    const button = groups[i]!.querySelector<HTMLButtonElement>(
+      '[aria-pressed=true]',
+    )!;
+    if (image.getAttribute('src') !== button.dataset.src) {
+      image.classList.remove('animating');
+      image.onload = () =>
+        image.classList.toggle(
+          'animating',
+          animate && motion.matches && i === current,
+        );
+      image.src = button.dataset.src!;
+    }
+    image.alt = i === current ? button.dataset.caption! : '';
+  }
+  function shot(i: number, k: number, animate = false) {
+    const buttons = Array.from(groups[i]!.querySelectorAll('button'));
+    buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === k)));
+    show(i, animate);
+    if (i === current)
+      carousel.querySelector(':scope > [role=status]')!.textContent =
+        `${k + 1} of ${buttons.length}: ${buttons[k]!.dataset.caption}`;
+  }
   function project(n: number) {
     const previous = choices[current]!;
     const direction = Math.sign(n - current);
-    if (direction) {
-      previous.classList.remove('animating');
+    if (direction)
       slides[current]!.querySelectorAll('.animating').forEach((item) =>
         item.classList.remove('animating'),
       );
-    }
+    previous.classList.remove('animating');
     current = (n + slides.length) % slides.length;
+    const count = slides.length;
+    planes.forEach((plane, i) => {
+      // Offsets run -3..3 around the front so the ring wraps in either direction.
+      const o = ((i - current + count + 3) % count) - 3;
+      plane.dataset.o = String(Math.max(-1, Math.min(3, o)));
+      plane.style.setProperty('--o', String(Math.max(0, Math.min(3, o))));
+      plane.inert = i !== current;
+      if (i !== current) plane.setAttribute('aria-hidden', 'true');
+      else plane.removeAttribute('aria-hidden');
+      show(i, false);
+    });
     slides.forEach((s, i) => {
       s.inert = i !== current;
+      groups[i]!.hidden = i !== current;
       choices[i]!.setAttribute('aria-pressed', String(i === current));
     });
     if (direction && motion.matches) {
       const selected = choices[current]!;
-      const frame = slides[current]!.querySelector<HTMLElement>('.mount')!;
-      frame.style.setProperty('--side', String(direction));
       selected.style.setProperty(
         '--dx',
         `${previous.offsetLeft - selected.offsetLeft}px`,
@@ -128,24 +162,33 @@ const { projects } = Astro.props;
         '--ratio',
         String(previous.offsetWidth / selected.offsetWidth),
       );
-      for (const item of [frame, selected]) {
+      for (const item of [slides[current]!, selected]) {
+        item.classList.remove('animating');
+        void item.offsetWidth;
         item.classList.add('animating');
       }
     }
     const position = `${current + 1} / ${slides.length}`;
     carousel.querySelector('.arrows span')!.textContent = position;
     carousel.querySelector(':scope > [role=status]')!.textContent =
-      `${choices[current]!.textContent}, ${position}`;
+      `${slides[current]!.getAttribute('aria-label')}, ${position}`;
   }
   rows.forEach((r, i) => {
     if (Array.isArray(saved?.open)) r.open = saved.open.includes(r.dataset.id);
     r.ontoggle = save;
-    const src = saved?.shots?.[r.dataset.id!];
-    if (src)
-      buttons('.shots button')
-        .find((b) => b.dataset.src === src && slides[i]!.contains(b))
-        ?.click();
+    const k = Array.from(groups[i]!.querySelectorAll('button')).findIndex(
+      (b) => b.dataset.src === saved?.shots?.[r.dataset.id!],
+    );
+    if (k > 0) shot(i, k);
   });
+  groups.forEach((group, i) =>
+    group
+      .querySelectorAll('button')
+      .forEach(
+        (button, k) =>
+          (button.onclick = (event) => shot(i, k, event.isTrusted)),
+      ),
+  );
   view(saved?.index === true);
   display();
   project(current);
@@ -180,16 +223,18 @@ const { projects } = Astro.props;
     project(current + (e.key === 'ArrowRight' ? 1 : -1));
     const target = e.target as Element;
     if (target.closest('.choices')) choices[current]!.focus();
-    else if (target.closest('article'))
-      slides[current]!.querySelector<HTMLButtonElement>(
-        '.shots [aria-pressed=true]',
+    else if (target.closest('.shots'))
+      groups[current]!.querySelector<HTMLButtonElement>(
+        '[aria-pressed=true]',
       )!.focus();
+    else if (target.closest('article'))
+      slides[current]!.querySelector<HTMLElement>('.actions a')!.focus();
     save();
   };
   let start: PointerEvent | undefined;
   carousel.onpointerdown = (e) => {
     start =
-      e.isPrimary && (e.target as Element).closest('.mount') ? e : undefined;
+      e.isPrimary && (e.target as Element).closest('.scene') ? e : undefined;
   };
   carousel.onpointercancel = () => (start = undefined);
   carousel.onpointerup = (e) => {

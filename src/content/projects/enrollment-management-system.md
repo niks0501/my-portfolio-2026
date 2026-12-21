@@ -7,7 +7,13 @@ stack: [JavaFX, MySQL, Google OR-Tools]
 githubUrl: https://github.com/alfredc-12/IrregEnrollmentSystem
 summary: Desktop enrollment and class scheduling for irregular students.
 question: How can classes fit around rooms and instructors?
-decision: I built JavaFX enrollment screens with MySQL and used Google OR-Tools to schedule subjects around time, room, faculty and section constraints. I connected the Java client to a PHP API over HTTP using JSON. These are our team’s original layouts rendered offline, without controllers or student records.
+decision: 'I used Google OR-Tools to schedule subjects around time, room, faculty and section constraints.'
+contribution: 'Team project: I built the scheduling and the JavaFX enrollment screens.'
+process: ['Enrollment', 'Constraints', 'Schedule']
+limits: 'The images are our team’s original JavaFX layouts rendered offline, without controllers or student records.'
+details:
+  - 'I built JavaFX enrollment screens with MySQL.'
+  - 'I connected the Java client to a PHP API over HTTP using JSON.'
 gallery:
   - src: /images/projects/enrollment-management-system/portal.webp
     shortLabel: Portal

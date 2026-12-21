@@ -27,6 +27,10 @@ const {
   stack,
   question,
   decision,
+  contribution,
+  process,
+  limits,
+  details,
   gallery,
   githubUrl,
 } = project;
@@ -41,27 +45,46 @@ const {
   <main id="main" tabindex="-1">
     <article>
       <nav class="row micro" aria-label="Case studies">
-        <a href="/#projects">← Work</a>
-        <span>Case study</span>
+        <a href="/#projects">← Selected work</a>
         {
           next.slug !== project.slug && (
             <a
               href={`/projects/${next.slug}/`}
               aria-label={`Next project: ${next.title}`}
             >
-              Next project →
+              Next: {next.title} →
             </a>
           )
         }
       </nav>
       <h1 class="headline"><ProjectMark slug={project.slug} />{title}</h1>
       <p class="micro meta">
-        {year && `${year} · `}{role} &nbsp; / &nbsp; {stack.join(' · ')}
+        {year && `${year} · `}{role}
       </p>
       <div class="story">
         <h2 class="question">{question}</h2>
-        <p>{decision}</p>
+        <div>
+          <p>{decision}</p>
+          <p class="contribution"><strong>My part.</strong> {contribution}</p>
+        </div>
       </div>
+      <ol class="process micro" aria-label="How it works">
+        {process.map((step) => <li>{step}</li>)}
+      </ol>
+      {
+        limits && (
+          <p class="limits">
+            <strong>Limits.</strong> {limits}
+          </p>
+        )
+      }
+      <details class="details">
+        <summary>Implementation and validation</summary>
+        <ul>
+          {details.map((item) => <li>{item}</li>)}
+        </ul>
+      </details>
+      <p class="micro stack">{stack.join(' · ')}</p>
       <GalleryIndex {gallery} {title} />
       <div class="actions">
         <a href={githubUrl}>Source on GitHub</a>{
@@ -70,6 +93,14 @@ const {
           )
         }
       </div>
+      {
+        next.slug !== project.slug && (
+          <a class="next" href={`/projects/${next.slug}/`}>
+            <span class="micro">Next project</span>
+            <span class="display">{next.title} →</span>
+          </a>
+        )
+      }
     </article>
   </main>
 </BaseLayout>
@@ -94,47 +125,103 @@ const {
   }
   .story {
     border-top: 1px solid;
-    margin: clamp(1.25rem, 3vw, 2rem) 0;
+    margin: clamp(1.25rem, 3vw, 2rem) 0 1rem;
     padding-top: clamp(1.5rem, 4vw, 2.5rem);
   }
   .story p {
     margin-top: 1rem;
     max-width: 68ch;
-    min-height: 2lh;
+  }
+  .story .contribution {
+    margin-top: 0.75rem;
+  }
+  .process {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0;
+    margin-bottom: 1.5rem;
+    list-style: none;
+    padding: 1rem 0;
+    border-block: 1px solid var(--rule);
+    counter-reset: step;
+  }
+  .process li {
+    counter-increment: step;
+  }
+  .process li + li::before {
+    content: '/';
+    margin-inline: 0.9rem;
+  }
+  .process li::after {
+    content: '';
+  }
+  .limits {
+    max-width: 68ch;
+    margin-bottom: 1rem;
+    padding-left: 0.9rem;
+    border-left: 2px solid currentColor;
+  }
+  .details {
+    max-width: 68ch;
+    margin-bottom: 0.75rem;
+  }
+  .details summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .details summary::after {
+    content: '+';
+  }
+  .details[open] summary::after {
+    content: '−';
+  }
+  .details ul {
+    padding: 0.25rem 0 0.75rem 1.1rem;
+    list-style: disc;
+  }
+  .details li + li {
+    margin-top: 0.5rem;
+  }
+  .stack {
+    margin-bottom: 1.5rem;
+  }
+  .full {
+    min-width: 44px;
+  }
+  .next {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: clamp(2rem, 6vw, 4rem);
+    padding-top: 1.25rem;
+    border-top: 1px solid;
+    text-decoration: none;
+  }
+  .next .display {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 1px;
   }
   @media (min-width: 64rem) {
     .story {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 5vw;
-      align-items: center;
+      align-items: start;
     }
-    .story p {
+    .story p:first-child {
+      margin-top: 0;
+    }
+    .story h2 {
       margin: 0;
-    }
-  }
-  /* Reserve lines for the longer decisions and questions on narrow pages. */
-  @media (max-width: 37rem) {
-    .story p {
-      min-height: 3lh;
-    }
-  }
-  @media (max-width: 27rem) {
-    .question {
-      min-height: 2lh;
-    }
-  }
-  @media (max-width: 24rem) {
-    .story p {
-      min-height: 4lh;
     }
   }
   @media (max-width: 34rem) {
     nav {
       gap: 0.4rem;
-    }
-    .meta {
-      min-height: 2.9em;
     }
   }
 </style>

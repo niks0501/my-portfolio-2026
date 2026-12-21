@@ -7,7 +7,14 @@ stack: [Laravel, Inertia, React]
 githubUrl: https://github.com/niks0501/dirty2data
 summary: A reversible workflow for inspecting, cleaning and charting CSV files.
 question: Can I undo a bad cleanup?
-decision: I put profiling before cleanup. You can inspect a column, remove duplicates and undo the change before you chart the results.
+decision: 'I put profiling before cleanup, so you can inspect a column, remove duplicates and undo the change before you chart the results.'
+contribution: 'Solo project, still in progress: I designed and built the workflow.'
+process:
+  ['Profile a column', 'Clean the data', 'Undo a change', 'Chart the result']
+limits: 'The chart builder in the source has some overlapping right-side labels.'
+details:
+  - 'Profiling comes before cleanup, so you see a column before you change it.'
+  - 'Cleaning actions such as Remove Duplicates can be undone before you chart the data.'
 gallery:
   - src: /images/projects/dirty2data/home.webp
     shortLabel: Home

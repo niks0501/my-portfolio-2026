@@ -22,6 +22,11 @@ const projects = defineCollection({
     summary: z.string(),
     question: z.string(),
     decision: z.string(),
+    contribution: z.string(),
+    process: z.array(z.string()).min(3).max(4),
+    // A qualification shown beside the claims, never hidden in the disclosure.
+    limits: z.string().optional(),
+    details: z.array(z.string()).min(1),
     gallery: z.tuple([screen, screen, screen]),
   }),
 });
