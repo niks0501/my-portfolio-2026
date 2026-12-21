@@ -180,7 +180,12 @@ const compact = behind.length > 0;
     background: none;
     padding: 0;
     aspect-ratio: 1.62;
+    width: min(100%, calc(46svh * 1.62));
+    margin-inline: auto;
     justify-items: end;
+  }
+  .compact .shots {
+    margin: 4px auto 6px;
   }
   .compact .mount,
   .rear {

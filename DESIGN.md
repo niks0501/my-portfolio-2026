@@ -21,7 +21,7 @@ typography:
     letterSpacing: '-0.055em'
   label:
     fontFamily: 'Newsreader, PressFallback, Georgia, serif'
-    fontSize: 'clamp(2.05rem, 5.5vw, 4.2rem)'
+    fontSize: 'clamp(1.75rem, min(4vw, 5.2svh), 3.1rem)'
     fontWeight: 500
     lineHeight: 1.08
     letterSpacing: '-0.042em'
@@ -56,7 +56,7 @@ rounded:
   round: '50%'
 spacing:
   row: '0.75rem'
-  chapter: 'clamp(3.125rem, 7vw, 6.875rem)'
+  chapter: 'clamp(1.75rem, 3.8svh, 3.25rem)'
   gutter: 'max(1rem, 5.5vw, (100vw - 90rem)/2)'
 components:
   solid:
@@ -77,7 +77,7 @@ components:
     textColor: '{colors.paper}'
   graph:
     rounded: '{rounded.graph}'
-    padding: 'clamp(0.8rem, 2.5vw, 2rem)'
+    padding: 'clamp(0.75rem, 1.8vw, 1.35rem)'
   badge-dialog:
     backgroundColor: '{colors.paper}'
     textColor: '{colors.ink}'
@@ -87,7 +87,7 @@ components:
     backgroundColor: '{colors.paper}'
     textColor: '#111'
     rounded: '{rounded.sheet}'
-    padding: 'clamp(1.25rem, 5vw, 3rem)'
+    padding: 'clamp(1rem, 3vw, 2rem)'
 ---
 
 # Design System: Nikko’s portfolio
@@ -218,6 +218,15 @@ Use [GitHub contributions](src/lib/contributions.ts), never sample commits. The 
 ### Résumé, Contact and missing page
 
 Link résumé highlights to supporting sections and the capstone case. Keep Download PDF separate. [Contact](src/components/ContactFooter.astro) pairs the open engraving with a selectable address, mail link, social links, training availability and Back to top. Announce copy success; on failure select the address and offer email. Below the invitation and engraving and above the footer double rule, the enhanced-only visitor poke row pairs an italic Newsreader greeting with a white paper-boat **Poke Nikko** pill, tabular Newsreader total and Courier `POKE`/`POKES` label, backed by the same-origin `/api/pokes/` route and atomic Upstash Redis storage. A confirmed poke floats one `+1` up and right ahead of a carry-staggered digit jump and brief boat tip, with no cooldown, timed reset or automatic repeat; reduced motion skips all transitions immediately, and disabled scripting omits only the poke row. The [404](src/pages/404.astro) uses the same open drawing with Back home and Selected work.
+
+### Homepage chapter scale
+
+Homepage chapters use viewport-height-aware scaling (`svh`) so **Selected work**, **Skills**, **GitHub activity**, **Services**, **Résumé** and **Contact** fit a single 1280 × 720 viewport below the sticky masthead while **About** stays one chapter with tighter spacing (fitting 1440 × 900 and up). **Hero**, **Built with**, the badge row, the Contact poke row (`.poke-band`) and case-page typography keep their existing scale.
+
+- `.chapter` uses `padding-block: clamp(1.75rem, 3.8svh, 3.25rem)` and `.label` uses `clamp(1.75rem, min(4vw, 5.2svh), 3.1rem)` with `margin-bottom: clamp(0.75rem, 2svh, 1.5rem)`.
+- **Selected work** caps `.compact .projection` at `min(100%, calc(46svh * 1.62))` with `padding-block: clamp(1rem, 2.6svh, 2rem)` and scaled `.display`, `.long`, `.question` and thumbnail rails.
+- **About**, **Skills** and **Services** cap `.fan .deck` at `max-height: clamp(14rem, 38svh, 22rem); width: min(100%, calc(38svh * 1.38))` and `.sample` at `max-width: min(100%, calc(42svh * 1.78))`.
+- **GitHub activity**, **Résumé** and **Contact** trim vertical padding, heading scale, engraving width (`min(100%, 42svh)`), copy-status height and footer bottom padding without changing layout or order.
 
 ### Case page scale and motion
 

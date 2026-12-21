@@ -40,7 +40,7 @@ const roles = experience.map(({ name, dates, role }) => ({
 <style>
   .note {
     max-width: 44rem;
-    font: 500 clamp(1.55rem, 4.7vw, 2.65rem)/1.17 var(--display);
+    font: 500 clamp(1.3rem, min(3.2vw, 4.2svh), 2.05rem)/1.17 var(--display);
     letter-spacing: -0.024em;
     text-wrap: pretty;
   }
@@ -50,16 +50,16 @@ const roles = experience.map(({ name, dates, role }) => ({
     font: inherit;
   }
   #experience {
-    margin-top: 3rem;
+    margin-top: clamp(1.2rem, 2.5svh, 2rem);
   }
   .education {
     border-top: 3px double;
-    padding-top: 2rem;
+    padding-top: 1.25rem;
     display: grid;
     gap: 1.5rem;
   }
   .school {
-    font: 500 clamp(1.35rem, 2.8vw, 2rem)/1.25 var(--display);
+    font: 500 clamp(1.15rem, 2.2vw, 1.6rem)/1.25 var(--display);
     margin-bottom: 0.75rem;
   }
   .micro {
