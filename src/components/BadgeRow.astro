@@ -751,9 +751,9 @@ const folio = certificates.map((certificate) => ({
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       const step = e.key === 'ArrowLeft' ? -1 : 1;
       if (onCert) {
-        void choose(pick + step, true);
-        if (inSelectors)
-          picks[(pick + step + picks.length) % picks.length]!.focus();
+        const next = (pick + step + picks.length) % picks.length;
+        void choose(next, true);
+        if (inSelectors) picks[next]!.focus();
       } else show(current + step, true);
     } else if (e.key === 'Tab') {
       const stops = [...dialog.querySelectorAll<HTMLElement>('button')].filter(
