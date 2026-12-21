@@ -83,6 +83,11 @@ components:
     textColor: '{colors.ink}'
     rounded: '{rounded.dialog}'
     width: 'min(44rem, calc(100vw - 2rem))'
+  sections-dialog:
+    backgroundColor: '{colors.paper}'
+    textColor: '{colors.ink}'
+    rounded: '{rounded.dialog}'
+    width: 'min(26rem, calc(100vw - 2rem))'
   sheet:
     backgroundColor: '{colors.paper}'
     textColor: '#111'
@@ -164,6 +169,7 @@ Give depth to objects the reader can inspect. Leave ordinary sections flat.
 - [Gallery](src/components/Gallery.astro): use 950px perspective. Behind the flat active mount, two decorative screens recede by 80px and 174px and turn 24° and 42°. They have empty alt text and ignore pointers. The [59 vertical flutes](src/components/Flutes.astro) behind them are separate from the portrait lines.
 - [Role fan](src/components/Showcase.astro): stagger rear screens by −10% vertically and −6° per layer. Use `0 8px 16px #0002` for separation.
 - [Badge dialog](src/components/BadgeRow.astro): a solid surface above a 60% black backdrop. Shadow: `0 24px 64px -16px rgb(0 0 0 / 0.35), 0 2px 8px rgb(0 0 0 / 0.12)`.
+- All sections modal: same `dialog` radius (24px), paper surface and badge shadow, above a 40% black scrim; in Ink a 1px rule outline separates it from the scrim.
 - [Résumé](src/components/ResumeSection.astro): alternating paper and ink offsets at `(3, −4)`, `(4, −5)`, `(8, −9)` and `(9, −10)` px suggest stacked sheets without blur.
 
 ## Shapes
@@ -174,7 +180,7 @@ Use a 3px double rule at the masthead, opening and résumé, and 1px lines withi
 
 ### Navigation and actions
 
-Keep the full-name home link at left, Work, About, Résumé and Contact in the middle, then the four-dot All sections disclosure and destination theme. Mark the current link with `aria-current`. Escape closes the menu and returns focus to its summary. Keep the skip link first and visible on focus.
+Keep the full-name home link at left, Work, About, Résumé and Contact in the middle, then the four-dot All sections button and destination theme. Mark the current link with `aria-current`. The All sections button opens a centered modal (`#sections`) over a soft 40% black scrim, holding the same 12 section links in two columns under an `All sections` micro title with the badge dialog's circular close. Escape, the close button, a click outside or choosing a link closes it; focus stays inside while it is open and returns to the button, and page scroll is locked while it is open. Without JavaScript the original disclosure drops below the masthead instead. Keep the skip link first and visible on focus.
 
 Default links and buttons have a 1px underline 4px below the text, thickening to 2px on hover. `.solid` adds an underline on hover; `.round` inverts. Use a 44px minimum height for actions and summaries, 44px square for stepping. The default `:focus-visible` outline is 2px solid ink with a 4px offset; inset it on clipped thumbnail rails. Disabled buttons lose the underline and mix 67% ink into paper. Do not rely on hover to expose a destination.
 
@@ -238,14 +244,15 @@ Cases arrive in three beats at 0, 70 and 140 ms (nav, path, title and meta; stor
 
 Use `--turn: 420ms` and `--ease: cubic-bezier(0.2, 0.73, 0.19, 1)` for frame, gallery planes and fan transforms. Portrait opacity uses the same duration with CSS default ease. The tool and badge rows run on a 26 px/s `requestAnimationFrame` loop with a 360 ms quadratic ease-out ramp after temporary holds and a position-based smoothstep edge recession (91% scale, 4 px drop, 0% opacity). Clamp elapsed frame time so hidden tabs and dialogs never catch up. Do not queue input or time native scrolling.
 
-| Feedback                                     | Duration and easing                   |
-| -------------------------------------------- | ------------------------------------- |
-| Copy success                                 | 140ms, `--ease`                       |
-| Disclosure entrance and stack mark transform | 160ms, `--ease`                       |
-| Loaded screen / certificate change           | 180ms, `--ease` / `ease` respectively |
-| Live calendar with a new total or last date  | 200ms, `ease-out`                     |
+| Feedback                                     | Duration and easing                                                                                            |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Copy success                                 | 140ms, `--ease`                                                                                                |
+| Disclosure entrance and stack mark transform | 160ms, `--ease`                                                                                                |
+| Loaded screen / certificate change           | 180ms, `--ease` / `ease` respectively                                                                          |
+| Live calendar with a new total or last date  | 200ms, `ease-out`                                                                                              |
+| All sections modal open / close              | 340ms scale 0.96→1 and fade, `--ease` / 180ms fade to 0.98, ease-in; reduced motion fades only (160ms / 120ms) |
 
-Reduced motion sets `--turn` to 0ms. [Motion preference](src/lib/motion.ts) also gates scripted effects; changing the CSS variable alone cannot stop those. Show final states immediately without losing focus or announcements. With JavaScript disabled, hide enhanced controls and preserve native links, disclosures, badge and certificate facts, case galleries, résumé, email and the activity fallback.
+[Sheet motion](src/lib/sheet.ts) owns the All sections modal values. Reduced motion sets `--turn` to 0ms. [Motion preference](src/lib/motion.ts) also gates scripted effects; changing the CSS variable alone cannot stop those. Show final states immediately without losing focus or announcements. With JavaScript disabled, hide enhanced controls and preserve native links, disclosures, badge and certificate facts, case galleries, résumé, email and the activity fallback.
 
 ## Do's and Don'ts
 
