@@ -19,10 +19,11 @@ import { EMAIL, SOCIAL_LINKS } from '../lib/constants';
       ))
     }
   </svg>
-  <p class="headline">Can I train with your team?</p>
+  <p class="headline">Have a project in mind?</p>
   <p class="invite">
-    I’m looking for on-the-job training in web or software development. Write to
-    me at <span class="address">{EMAIL}</span>.
+    Tell me what you’re building or ask about my work. Write to me at <span
+      class="address">{EMAIL}</span
+    >.
   </p>
   <div class="actions">
     <a id="email" class="solid" href={`mailto:${EMAIL}`}>Email me</a>
@@ -33,6 +34,9 @@ import { EMAIL, SOCIAL_LINKS } from '../lib/constants';
       ))
     }
   </div>
+  <p class="secondary">
+    I’m also open to on-the-job training in web or software development.
+  </p>
   <p role="status"></p>
   <footer class="row micro">
     <span>© {new Date().getFullYear()} Nikko</span><a href="#top"
@@ -80,6 +84,11 @@ import { EMAIL, SOCIAL_LINKS } from '../lib/constants';
   }
   .address {
     overflow-wrap: anywhere;
+  }
+  .secondary {
+    margin-top: 1rem;
+    max-width: 40rem;
+    font-size: 0.875rem;
   }
   [role='status'] {
     padding-block: 0.65rem;

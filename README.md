@@ -1,6 +1,6 @@
 # Nikko’s portfolio
 
-Astro and Tailwind CSS portfolio for a fourth-year BSIT student seeking web or software development OJT. The site separates selected work from project experience, education, skills and certifications.
+Nikko’s software engineering portfolio presents seven projects, technical skills, education and certifications. The site separates selected work from project experience, education, skills and certifications.
 
 ## Stack
 

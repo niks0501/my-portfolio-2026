@@ -1,8 +1,8 @@
 export const profile = {
   field: 'Software engineering',
   status: 'Fourth-year BSIT student',
-  objective:
-    'I’m seeking on-the-job training (OJT) in web or software development.',
+  intro:
+    'I’m a full-stack developer studying business analytics. I build web and mobile apps, from the screens people use to the APIs behind them.',
   locality: 'Balayan',
   region: 'Batangas',
   education: {

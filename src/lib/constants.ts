@@ -1,7 +1,6 @@
-export const HOME_TITLE =
-  'Nikko — BSIT student seeking software development OJT';
+export const HOME_TITLE = 'Nikko — Software engineering portfolio';
 export const HOME_DESCRIPTION =
-  'Nikko is a fourth-year BSIT student seeking OJT in web or software development. Explore mobile apps and backend APIs built with Laravel, React Native and MySQL.';
+  'Nikko builds web and mobile apps, from interfaces to backend APIs. Explore his software projects, skills and certifications.';
 
 export const EMAIL = 'nikkocausapin61@gmail.com';
 export const SITE_URL = 'https://www.nikkocausapin.dev';

@@ -4,7 +4,7 @@ This guide applies the locally installed Impeccable and Taste design skills to t
 
 ## Audience
 
-- Employers, recruiters and OJT coordinators who scan the homepage in under a minute.
+- Employers, recruiters, clients and OJT coordinators who scan the homepage in under a minute.
 - Each visitor should learn, in order: who Nikko is, the seven projects, the skills used in them, and how to get in touch.
 - Copy is plain, short and specific. Name the subject and one concrete fact. Avoid slogans.
 
