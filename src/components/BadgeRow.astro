@@ -1,0 +1,417 @@
+---
+import { badges } from '../lib/badges';
+const certifications = badges.filter((b) => b.category === 'Certification');
+const courses = badges.length - certifications.length;
+---
+
+<div id="badge-block">
+  <div class="row">
+    <h2 id="badges-title" class="question">Badges</h2>
+    <span class="micro"
+      >{certifications.length} certifications · {courses} courses</span
+    >
+  </div>
+  <div class="marks">
+    <ul class="track" id="badges" aria-labelledby="badges-title">
+      {
+        badges.map((badge, index) => (
+          <li>
+            <button
+              type="button"
+              disabled
+              class="badge"
+              data-index={index}
+              aria-haspopup="dialog"
+              aria-label={`${badge.title}, ${badge.category}`}
+            >
+              <img
+                class="art"
+                src={`/images/badges/${badge.file}`}
+                alt=""
+                width="300"
+                height="300"
+                decoding="async"
+              />
+              <span class="cap">{badge.caption}</span>
+            </button>
+            <div class="detail">
+              <h3 class="d-title">{badge.title}</h3>
+              <p class="micro d-category">{badge.category}</p>
+              <p class="d-issuer">{badge.issuer}</p>
+              <p class="d-dates">{badge.dates}</p>
+              <p class="d-summary">{badge.summary}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <dialog id="badge-dialog" class="enhanced" aria-labelledby="badge-heading">
+    <button type="button" id="badge-close" aria-label="Close badge details">
+      <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"
+        ><path d="M5 5l10 10M15 5L5 15"></path></svg
+      >
+    </button>
+    <div class="inner">
+      <img id="badge-art" src="" alt="" width="300" height="300" />
+      <div class="body">
+        <p class="micro" id="badge-category"></p>
+        <h2 id="badge-heading"></h2>
+        <p id="badge-issuer"></p>
+        <p id="badge-dates"></p>
+        <p id="badge-summary"></p>
+        <div class="pager">
+          <button type="button" id="badge-prev"
+            ><span aria-hidden="true">←</span> Previous</button
+          >
+          <span id="badge-position"></span>
+          <button type="button" id="badge-next"
+            >Next <span aria-hidden="true">→</span></button
+          >
+        </div>
+      </div>
+    </div>
+    <p class="sr" id="badge-live" role="status" aria-live="polite"></p>
+  </dialog>
+</div>
+<style is:global>
+  #badge-block {
+    margin-top: 2rem;
+  }
+  #badge-block h2 {
+    font-size: clamp(1.45rem, 3vw, 1.9rem);
+    margin-bottom: 0.5rem;
+  }
+  #badge-block .marks {
+    position: relative;
+    margin-inline: calc(-1 * var(--gutter));
+  }
+  #badges {
+    display: flex;
+    justify-content: flex-start;
+    overflow-x: auto;
+    border-block: 1px solid;
+    padding: 12px 0;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  #badges::-webkit-scrollbar {
+    display: none;
+  }
+  #badges li {
+    flex: none;
+    width: 128px;
+    display: block;
+  }
+  #badges .badge {
+    display: flex;
+    min-height: 44px;
+    box-sizing: border-box;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    width: 100%;
+    padding: 4px 6px;
+    text-decoration: none;
+    background: transparent;
+    color: inherit;
+  }
+  #badges .badge:is(:hover, :focus-visible) .cap {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+  }
+  #badges .art {
+    width: 80px;
+    height: 80px;
+    display: block;
+    transform-origin: 50% 80%;
+  }
+  #badges .cap {
+    font:
+      normal 0.8125rem/1.3 Arial,
+      sans-serif;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: normal;
+    min-height: 2.6em;
+  }
+  #badges li[data-clone] .badge {
+    cursor: pointer;
+  }
+  @media (min-width: 100rem) {
+    #badges li {
+      width: 152px;
+    }
+    #badges .art {
+      width: 96px;
+      height: 96px;
+    }
+  }
+  #badges .detail {
+    display: none;
+  }
+  html:not(.js) #badges {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 16px 12px;
+  }
+  html:not(.js) #badges li {
+    width: min(100%, 16rem);
+    padding: 12px;
+  }
+  html:not(.js) #badges .detail {
+    display: block;
+    text-align: center;
+    font-size: 0.875rem;
+  }
+  html:not(.js) #badges .badge {
+    pointer-events: none;
+  }
+  html:not(.js) #badges .d-title {
+    font-size: 1rem;
+    margin-top: 0.5rem;
+  }
+  html:not(.js) #badges .d-summary {
+    margin-top: 0.5rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #badges {
+      flex-wrap: wrap;
+      justify-content: center;
+      padding-inline: 12px;
+    }
+    #badges li[data-clone] {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #built:not([data-paused])
+      #badges
+      :is(.badge:hover, .badge:focus-visible)
+      .art {
+      animation: badge-hop 360ms var(--ease) 1;
+    }
+    @keyframes badge-hop {
+      0%,
+      100% {
+        transform: none;
+      }
+      35% {
+        transform: translateY(-6px) rotate(-7deg);
+      }
+      70% {
+        transform: translateY(-2px) rotate(3deg);
+      }
+    }
+  }
+
+  #badge-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    box-sizing: border-box;
+    width: min(44rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow: hidden;
+    background: var(--paper);
+    color: var(--ink);
+    border: 0;
+    border-radius: 24px;
+    padding: 0;
+    box-shadow:
+      0 24px 64px -16px rgb(0 0 0 / 0.35),
+      0 2px 8px rgb(0 0 0 / 0.12);
+  }
+  #badge-dialog:not([open]) {
+    display: none !important;
+  }
+  #badge-dialog[open] {
+    display: block;
+  }
+  #badge-dialog .inner {
+    box-sizing: border-box;
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+    gap: clamp(1.25rem, 4vw, 2.5rem);
+    align-items: center;
+  }
+  #badge-dialog::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+  #badge-art {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+  #badge-dialog .body {
+    padding-right: 2.5rem;
+    min-width: 0;
+  }
+  #badge-heading {
+    font: 500 clamp(1.4rem, 3.4vw, 1.9rem) / 1.2 var(--display);
+    letter-spacing: -0.03em;
+    margin: 0.35rem 0 0.75rem;
+  }
+  #badge-issuer {
+    font-weight: bold;
+  }
+  #badge-summary {
+    margin-top: 0.9rem;
+  }
+  #badge-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  #badge-close:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  #badge-close svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  #badge-dialog .pager button {
+    gap: 0.4em;
+  }
+  #badge-dialog .pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+    padding-top: 0.5rem;
+  }
+  #badge-position {
+    font:
+      normal 0.8125rem/1.3 'Courier New',
+      monospace;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+  }
+  #badge-dialog .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @media (max-width: 37rem) {
+    #badge-dialog .inner {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 4rem;
+    }
+    #badge-art {
+      width: min(12rem, 60%);
+      justify-self: center;
+    }
+    #badge-dialog .body {
+      padding-right: 0;
+    }
+  }
+  html.modal-open,
+  html.modal-open body {
+    overflow: hidden;
+  }
+  html.modal-open {
+    scrollbar-gutter: stable;
+  }
+</style>
+<script>
+  const track = document.querySelector<HTMLElement>('#badges')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#badge-dialog')!;
+  const field = (id: string) => dialog.querySelector<HTMLElement>(`#${id}`)!;
+  const closeButton = field('badge-close') as HTMLButtonElement;
+  const originals = [
+    ...track.querySelectorAll<HTMLButtonElement>('li:not([data-clone]) .badge'),
+  ];
+  let current = 0;
+  let opener: HTMLElement | undefined;
+  let scrollY = 0;
+
+  function show(index: number, announce: boolean) {
+    current = (index + originals.length) % originals.length;
+    const detail = originals[current]!.closest('li')!;
+    const text = (cls: string) => detail.querySelector(cls)!.textContent!;
+    (field('badge-art') as HTMLImageElement).src =
+      originals[current]!.querySelector('img')!.getAttribute('src')!;
+    field('badge-category').textContent = text('.d-category');
+    field('badge-heading').textContent = text('.d-title');
+    field('badge-issuer').textContent = text('.d-issuer');
+    field('badge-dates').textContent = text('.d-dates');
+    field('badge-summary').textContent = text('.d-summary');
+    const position = `${current + 1} of ${originals.length}`;
+    field('badge-position').textContent = position;
+    if (announce)
+      field('badge-live').textContent = `${text('.d-title')}, ${position}`;
+  }
+  function open(index: number) {
+    opener = originals[index];
+    scrollY = window.scrollY;
+    show(index, false);
+    field('badge-live').textContent = '';
+    document.documentElement.classList.add('modal-open');
+    dialog.showModal();
+    closeButton.focus();
+    document.dispatchEvent(new Event('badges:modal'));
+  }
+  function release() {
+    document.documentElement.classList.remove('modal-open');
+    window.scrollTo(0, scrollY);
+    opener?.focus({ preventScroll: true });
+    document.dispatchEvent(new Event('badges:modal'));
+  }
+
+  for (const button of originals) button.disabled = false;
+  track.addEventListener('click', (e) => {
+    const badge = (e.target as Element).closest<HTMLElement>('.badge');
+    if (!badge || !track.contains(badge)) return;
+    open(Number(badge.dataset.index));
+  });
+  closeButton.onclick = () => dialog.close();
+  field('badge-prev').onclick = () => show(current - 1, true);
+  field('badge-next').onclick = () => show(current + 1, true);
+  dialog.addEventListener('close', release);
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(current - 1, true);
+    else if (e.key === 'ArrowRight') show(current + 1, true);
+    else if (e.key === 'Tab') {
+      const stops = [...dialog.querySelectorAll<HTMLElement>('button')];
+      const first = stops[0]!;
+      const last = stops[stops.length - 1]!;
+      const here = document.activeElement;
+      if (e.shiftKey && here === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && here === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    } else return;
+    if (e.key !== 'Tab') e.preventDefault();
+  });
+</script>
