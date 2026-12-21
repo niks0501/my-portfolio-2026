@@ -15,10 +15,6 @@ const slugOf = (name: string) =>
 
 <section id="about" class="chapter">
   <h2 class="label"><span>02</span>About</h2>
-  <p class="intent">
-    {profile.status} in Batangas. {profile.objective} I’m also interested in junior
-    software engineering roles.
-  </p>
   <p class="note">
     In <a href={caseUrl(projects, 'Dirty2Data')}>Dirty2Data</a>, I built an undo
     button for the moment you realize you’ve just deleted the wrong rows.
@@ -44,6 +40,7 @@ const slugOf = (name: string) =>
   <p class="school">{education.school}</p>
   <p>{education.degree}</p>
   <p class="micro">{education.dates}</p>
+  <p class="micro">{profile.status}</p>
 </section>
 <section id="skills" class="chapter">
   <h2 class="label"><span>04</span>Skills</h2>
@@ -51,7 +48,7 @@ const slugOf = (name: string) =>
 </section>
 <style>
   .note {
-    margin-top: clamp(1.5rem, 4vw, 2.5rem);
+    max-width: 44rem;
     font: 500 clamp(1.55rem, 4.7vw, 2.65rem)/1.17 var(--display);
     letter-spacing: -0.024em;
     text-wrap: pretty;
@@ -60,11 +57,6 @@ const slugOf = (name: string) =>
     display: inline;
     min-height: 0;
     font: inherit;
-  }
-  .intent {
-    max-width: 44rem;
-    border-left: 2px solid;
-    padding-left: 18px;
   }
   .timeline {
     border-left: 2px solid;

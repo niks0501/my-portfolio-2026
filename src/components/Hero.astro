@@ -8,9 +8,7 @@ import { EMAIL } from '../lib/constants';
     <p class="micro">{location}</p>
     <h1>Nikko<i>.</i></h1>
     <p class="role">{profile.field}</p>
-    <p class="lead">
-      {profile.status} · Business Analytics<br />{profile.objective}
-    </p>
+    <p class="lead">{profile.intro}</p>
     <p class="micro">{profile.stack.join(' · ')}</p>
     <div class="actions">
       <a href={`mailto:${EMAIL}`} class="solid">Email me</a>
@@ -24,7 +22,7 @@ import { EMAIL } from '../lib/constants';
         width="1000"
         height="826"
         fetchpriority="high"
-        alt="Portrait of Nikko wearing glasses and a white shirt, set in silver folds"
+        alt="Portrait of Nikko wearing glasses and a white shirt, framed by abstract silver folds"
       />
       <img
         class="photo"

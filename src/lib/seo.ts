@@ -26,7 +26,8 @@ export function getJsonLdPerson() {
     name: AUTHOR.name,
     url: AUTHOR.url,
     image: AUTHOR.image,
-    description: `${profile.status} seeking OJT in web or software development.`,
+    description:
+      'Nikko builds web and mobile applications with Laravel, React Native and MySQL.',
     address: {
       '@type': 'PostalAddress',
       addressLocality: profile.locality,

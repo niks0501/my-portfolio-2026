@@ -1,6 +1,6 @@
 # Nikko’s portfolio
 
-Astro and Tailwind CSS portfolio for a fourth-year BSIT student seeking web or software development OJT. The site separates selected work from project experience, education, skills and certifications.
+Nikko’s software engineering portfolio presents seven projects, technical skills, education and certifications. The site separates selected work from project experience, education, skills and certifications.
 
 ## Stack
 
@@ -39,7 +39,7 @@ Check `src/lib/profile.ts` against `public/resume.pdf` when updating the profile
 
 ### Portrait
 
-`public/images/silver-print.webp` is the first print and `silver-color.webp` is the developed portrait. They are lossless 1000 × 826 images. Both keep the original 504 × 588 photo, background included, at x=248, y=119; only the surrounding silver folds are added, so keep them the same size and alignment. Both are transparent outside the folds.
+`public/images/silver-print.webp` is the first print and `silver-color.webp` is the developed portrait. They are lossless 1000 × 826 images. Both keep the original abstract silver folds around the same 504 × 588 photo at x=248, y=119, so keep them the same size and alignment. The dark photo background is replaced with white behind Nikko, with no dark panel or extra frame. Both are transparent outside and between the folds, so the page shows through.
 
 ### Project screen sources
 
