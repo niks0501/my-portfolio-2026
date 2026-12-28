@@ -131,7 +131,7 @@ Root text contrast is 17.76:1 on Paper and 16.88:1 on Ink. Preserve at least 4.5
 
 - **Contact** uses `.noct` in both themes: white text, `#181818` ground (`#111` in Ink), `#888` rule and `#292929` wash. **Selected work** keeps `.noct` geometry and Ink colors, but overrides its Paper colors to white (`#fff`) with `#181818` ink, `#aaa` rule, `#f4f4f4` wash and `#555` inactive thumbnail labels. The mat still inherits. Filled actions reverse the local pair.
 - **Document surfaces** stay light. The résumé sheet keeps `#111` on white, the certificate image sits on white and compact gallery mounts use `#f6f6f6`. Never invert their contents.
-- **Media** stays in original color, including the initial portrait, tools, transparent badges, redacted certificates, stack marks, thumbnails, all 21 project screens and role, skill and service examples. Only an explicit portrait switch shows a print.
+- **Media** stays in original color, including the initial portrait, tools, transparent badges, redacted certificates, stack marks, thumbnails, all 27 project images and role, skill and service examples. Only an explicit portrait switch shows a print.
 
 ### GitHub activity
 
@@ -174,7 +174,7 @@ Give depth to objects the reader can inspect. Leave ordinary sections flat.
 
 ## Shapes
 
-Use a 3px double rule at the masthead, opening and résumé, and 1px lines within groups. Reserve circles for stepping and closing, pills for actions and selected states. Match `rounded.mount` to gallery frames, `sheet` to résumé paper, `graph` to activity and `dialog` to the badge surface. Keep screenshots whole with `object-fit: contain` inside a 16:9 area; size images before loading and defer offscreen art.
+Use a 3px double rule at the masthead, opening and résumé, and 1px lines within groups. Reserve circles for stepping and closing, pills for actions and selected states. Match `rounded.mount` to gallery frames, `sheet` to résumé paper, `graph` to activity and `dialog` to the badge surface. Keep screenshots and illustrations whole with `object-fit: contain` inside a 16:9 area; size images before loading and defer offscreen art.
 
 ## Components
 
@@ -199,7 +199,7 @@ The endpoints stay fixed because the modulation vanishes at 0 and 1. **Frame sou
 
 ### Tools and credentials
 
-[Built with](src/components/TechnologyStrip.astro) previews one of twelve tools on hover or focus. Press to pin its example and related link; leave or Escape restores the pin. Seven captioned badges travel continuously in the opposite direction: tools move left and badges move right at 26 px/s when in view. Each outer slot eases down 4 px, scales to 91% and fades to zero with smoothstep over a 4% edge mask while keeping the center sharp. One 30 px ink circle inside a 44 px target toggles between white rounded pause bars and a play triangle for both rows; manual pause persists over every temporary hold. Hover, touch contact or keyboard focus freezes only that row immediately and eases back over 360 ms on release. Opening the badge dialog, leaving the viewport or hiding the tab holds both rows without catch-up. Horizontal touch swipes shift the row without triggering a click or blocking vertical scroll. Under reduced motion the toggle hides and both rows use native scrolling with no autoplay, easing or lift.
+[Built with](src/components/TechnologyStrip.astro) previews one of 22 tools on hover or focus. Press to pin its example and related link; leave or Escape restores the pin. Seven captioned badges travel continuously in the opposite direction: tools move left and badges move right at 26 px/s when in view. Each outer slot eases down 4 px, scales to 91% and fades to zero with smoothstep over a 4% edge mask while keeping the center sharp. One 30 px ink circle inside a 44 px target toggles between white rounded pause bars and a play triangle for both rows; manual pause persists over every temporary hold. Hover, touch contact or keyboard focus freezes only that row immediately and eases back over 360 ms on release. Opening the badge dialog, leaving the viewport or hiding the tab holds both rows without catch-up. Horizontal touch swipes shift the row without triggering a click or blocking vertical scroll. Under reduced motion the toggle hides and both rows use native scrolling with no autoplay, easing or lift.
 
 Open a centered native dialog with issuer, category, dates, summary, announced position, previous/next and a circular close. Keep Tab inside and restore the opener on dismissal. Match the four redacted WebPs by [credential key](src/lib/badges.ts), never list position. Keep program, subject, exact date and expiry wording, alt text and redaction note. One arrow moves one selector, including with reduced motion. Return to the corresponding badge. A failed image leaves the facts and an error message; never substitute the original PDF.
 
@@ -207,8 +207,8 @@ Open a centered native dialog with issuer, category, dates, summary, announced p
 
 [Selected work](src/components/ProjectsSection.astro) has **one carousel, always**. Start with Pig-Sikap unless following a deep link or returning from a case. Follow [project order](src/lib/projects.ts). Show year, role, title, question, stack examples, Read case and Source beside the screen.
 
-- Arrows and left/right keys wrap through seven projects. Swipe uses native horizontal snap. Seven linked thumbnails choose directly. Bold ink text and an ink top rule mark hover/current in Paper (white in Ink); announce the position and make inactive slides inert when enhanced.
-- Three named `aria-pressed` buttons choose screens within the current project. Invert the active button. Synchronize the caption, alt text, status and full-size link. Keep all 21 originals reachable. Without JavaScript the same snap rail has anchors and each slide has three labeled image links.
+- Arrows and left/right keys wrap through nine projects. Swipe uses native horizontal snap. Nine linked thumbnails choose directly. Bold ink text and an ink top rule mark hover/current in Paper (white in Ink); announce the position and make inactive slides inert when enhanced.
+- Three named `aria-pressed` buttons choose screens within the current project. Invert the active button. Synchronize the caption, alt text, status and full-size link. Keep all 27 originals reachable. Label Arboveil’s generated cover and diagrams as illustrations, and identify Talaris’s interviews as samples. Without JavaScript the same snap rail has anchors and each slide has three labeled image links.
 - Each [case](src/pages/projects/%5Bslug%5D.astro) keeps its URL, question, decision, contribution, team credit, process, limits, captioned gallery, implementation disclosure, sources, next and back links. `iris-work` stores slug, per-project shots and section offset in history with session storage as fallback. Restore the Read case focus without scrolling it out of place. Never restore a view, expansion or page number.
 
 ### About, skills and services
@@ -273,5 +273,5 @@ Use `--turn: 420ms` and `--ease: cubic-bezier(0.2, 0.73, 0.19, 1)` for frame, ga
 
 1. Change the owning CSS, component or data first. Update the matching frontmatter, mappings, examples and panel together. Keep panel ramps illustrative and out of runtime CSS. Check the [asset notes](README.md#assets) before replacing media.
 2. Compare Paper and Ink at 320, 390, 768, 1280 and 1600px and 200% zoom. Check opening fit, overflow, contrast, targets, cold fonts and uncropped screens.
-3. Exercise keyboard and touch, rapid reversals, focus containment and return, announced changes, reduced motion and disabled JavaScript. Check all seven cases, links, certificate failure, copy fallback and cached, missing and refreshed activity.
+3. Exercise keyboard and touch, rapid reversals, focus containment and return, announced changes, reduced motion and disabled JavaScript. Check all nine cases, links, certificate failure, copy fallback and cached, missing and refreshed activity.
 4. Validate links and token references and run `npm run ci`. Do not change the site to match an obsolete illustration.

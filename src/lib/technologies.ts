@@ -48,6 +48,49 @@ export const technologies = {
     icon: 'git-icon',
     example: 'I use Git to track changes to this portfolio.',
   },
+  Go: {
+    icon: 'go',
+    example:
+      'I wrote Arboveil’s command-line tool and local preview service in Go.',
+  },
+  SQLite: {
+    icon: 'sqlite',
+    example:
+      'Arboveil can start each worktree with a copy of a SQLite database.',
+  },
+  PostgreSQL: {
+    icon: 'postgresql',
+    example:
+      'Arboveil uses PostgreSQL templates to prepare separate test databases.',
+  },
+  MariaDB: {
+    icon: 'mariadb-icon',
+    example: 'Arboveil can give each worktree its own MariaDB database.',
+  },
+  Redis: {
+    icon: 'redis',
+    example:
+      'Arboveil keeps Redis keys apart with separate databases or worktree prefixes.',
+  },
+  Rust: {
+    icon: 'rust',
+    example:
+      'I used Rust to record audio and recover interrupted recordings in Talaris.',
+  },
+  Tauri: {
+    icon: 'tauri',
+    example: 'Tauri connects the Talaris tray app to its Rust engine.',
+  },
+  TypeScript: {
+    icon: 'typescript-icon',
+    example:
+      'I used TypeScript for the transcript and quote controls in Talaris.',
+  },
+  Vite: { icon: 'vite', example: 'Vite builds the Talaris desktop interface.' },
+  'Node.js': {
+    icon: 'nodejs-icon',
+    example: 'Node.js runs the tests for the Talaris desktop interface.',
+  },
 } as const;
 
 export type Technology = keyof typeof technologies;
@@ -77,6 +120,8 @@ export const projectTechnologies = {
     mark('Vue'),
     mark('MySQL'),
   ],
+  arboveil: [mark('Go'), mark('SQLite'), mark('Redis')],
+  talaris: [mark('Rust'), mark('Tauri'), mark('TypeScript')],
   caneguard: [
     mark(
       'React',
