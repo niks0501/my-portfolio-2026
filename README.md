@@ -1,6 +1,6 @@
 # Nikko’s portfolio
 
-Nikko’s software engineering portfolio presents seven projects, technical skills, education and certifications. The site separates selected work from project experience, education, skills and certifications.
+Nikko’s software engineering portfolio presents nine projects, technical skills, education and certifications. The site separates selected work from project experience, education, skills and certifications.
 
 [DESIGN.md](DESIGN.md) is the design source of truth for Paper and Ink, component behavior, accessibility and visual review.
 
@@ -36,7 +36,7 @@ npm run ci
 
 ## Content
 
-Each Markdown file in `src/content/projects/` creates a carousel slide and a `/projects/{slug}/` page. Copy an existing entry and edit its frontmatter: `order` sets both the carousel and next-project sequence, and the first gallery image doubles as the preview. Include three screenshots, each with a `shortLabel` and a `caption`. Check them for personal details before publishing. Add compact marks in `src/lib/technologies.ts` or the stack appears as text.
+Each Markdown file in `src/content/projects/` creates a carousel slide and a `/projects/{slug}/` page. Copy an existing entry and edit its frontmatter: `order` sets both the carousel and next-project sequence, and the first gallery image doubles as the preview. Include three full-color WebP images (27 across nine projects), each with a `shortLabel` and a `caption`. Check them for personal details before publishing. Add compact marks in `src/lib/technologies.ts` or the stack appears as text.
 
 Check `src/lib/profile.ts` against `public/resume.pdf` when updating the profile. Keep the résumé extract selective, and separate additional tools and training from résumé entries. Match the homepage title and description in `src/lib/constants.ts` and `public/manifest.webmanifest`. Use a selectable, single-column PDF with labeled contact links and first-name-only text and properties. The full name appears only on the navigation home link; existing contact destinations and the domain still identify the owner.
 
@@ -44,7 +44,11 @@ Check `src/lib/profile.ts` against `public/resume.pdf` when updating the profile
 
 `public/images/portrait-color.webp` is a lossless extraction of the color photo from `silver-color.webp` at (248, 119). `print.webp` is the matching black-and-white print. Keep both 504 × 588 originals intact, including the background. `src/lib/engraving.ts` draws the surrounding lines separately. The earlier silver masters remain unchanged.
 
+Built with lists 22 tools. Pair each new example in `src/lib/technologies.ts` with its case in `src/components/TechnologyStrip.astro`.
+
 ### Project screen sources
+
+Arboveil uses a generated cover and two workflow diagrams, not screenshots. Label these as illustrations in the gallery. Talaris uses the [review help browser captures](https://github.com/niks0501/talaris/pull/52) with fictional interviews and a stand-in desktop bridge. The theme detail shows only the first row. Keep these images free of identifying details and metadata.
 
 Pig-Sikap, Dirty2Data and LumbanganSystem use original home screens and detail crops. CaneGuard combines a web dashboard with mobile checks and reporting. PorSca POS shows the team's mobile checkout, not the individual API contributor's UI work. Enrollment Management System shows the team's JavaFX layouts rendered offline, without controllers or student records. The whisper-transcriber screens show real CLI prompts and help, not a transcription run.
 

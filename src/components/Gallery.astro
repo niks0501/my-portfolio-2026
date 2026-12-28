@@ -8,6 +8,7 @@ interface Props {
   title: string;
 }
 const { gallery, title, behind = [], phase = 0 } = Astro.props;
+const illustrated = title === 'Arboveil';
 const compact = behind.length > 0;
 ---
 
@@ -30,7 +31,7 @@ const compact = behind.length > 0;
       href={gallery[0].src}
       target="_blank"
       rel="noopener"
-      aria-label={'Magnify ' + title + ' screen in new tab'}
+      aria-label={`Magnify ${title} ${illustrated ? 'illustration' : 'screen'} in new tab`}
     >
       <img
         class="screen"
@@ -47,7 +48,11 @@ const compact = behind.length > 0;
       {gallery.map((shot) => <a href={shot.src}>{shot.shortLabel}</a>)}
     </div></noscript
   >
-  <div class="shots enhanced" role="group" aria-label={`${title} screenshots`}>
+  <div
+    class="shots enhanced"
+    role="group"
+    aria-label={`${title} ${illustrated ? 'illustrations' : 'screenshots'}`}
+  >
     {
       gallery.map(({ shortLabel, src, caption }, i) => (
         <button data-src={src} data-caption={caption} aria-pressed={i === 0}>
